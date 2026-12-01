@@ -8,6 +8,7 @@ sources:
   working_cycle: skills/flow/SKILL.md
   documentation: skills/project-docs/SKILL.md
   structures: skills/data-structures/SKILL.md
+  skill_dependencies: skills/source-sync/references/v2-1.md
   command: packages/ai-core/README.md
 features_enabled: []
 features_disabled:

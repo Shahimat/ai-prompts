@@ -11,7 +11,22 @@
     "metadata": {
       "type": "object",
       "additionalProperties": false,
+      "dependentRequired": {
+        "extends": ["extends-source"],
+        "extends-source": ["extends"]
+      },
       "properties": {
+        "extends": {
+          "description": "Имя одного внешнего skill, который расширяет эта обёртка v2.1",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "extends-source": {
+          "description": "Источник базового skill для skills add",
+          "type": "string",
+          "pattern": "^[^\\s-][^\\r\\n]*$"
+        },
         "runs": {
           "description": "Что skill запускает: путь скрипта или команды CLI (`refresh`, `secrets scan`) или имя процесса пакета (`docs-delta`)",
           "type": "string",

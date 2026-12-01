@@ -97,7 +97,7 @@ skills:
   - path: skills/contract-setup/SKILL.md
     summary: Установка и миграция v2 и v2.1, возможности v3; протокол — по версии
   - path: skills/source-sync/SKILL.md
-    summary: Сверка источников и модулей v2, необязательные skills v2.1; протокол — по версии
+    summary: Сверка источников и модулей v2; в v2.1 — skills add, внешние зависимости и extends
   - path: skills/skill-builder/SKILL.md
     summary: Перед созданием или авторской правкой skill
   - path: skills/flow/SKILL.md
