@@ -9,6 +9,8 @@ sources:
   documentation: skills/project-docs/SKILL.md
   structures: skills/data-structures/SKILL.md
   skill_dependencies: skills/source-sync/references/v2-1.md
+  skill_presets: presets/
+  opencode_roles: packages/ai-core/src/commands/opencode-roles/index.ts
   command: packages/ai-core/README.md
 features_enabled: []
 features_disabled:
@@ -17,6 +19,8 @@ manuals: []
 behaviors: [ai-data-check]
 scope: |
   Отдельный продукт с ключом agent-operational-contract-v2-1: v2 остаётся
-  действующим контрактом этого репозитория. Наследие v3 (patterns/,
-  prompts/modules/) не трогается. Переход проектов — по одному, решением
-  пользователя, после стабильности контракта в источнике.
+  действующим контрактом этого репозитория. Набор skills может включать
+  профили ролей и условия загрузки; поставку описывает `skill_dependencies`.
+  Команды `opencode_roles` настраивают нативных агентов OpenCode в проекте-потребителе.
+  Наследие v3 (patterns/, prompts/modules/) не трогается. Переход проектов —
+  по одному, решением пользователя, после стабильности контракта в источнике.

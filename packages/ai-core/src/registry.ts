@@ -7,6 +7,7 @@ import { runExpect } from '#commands/expect/index';
 import { runGoals } from '#commands/goals/index';
 import { runInbox, runMemory } from '#commands/memory/index';
 import { runModels } from '#commands/models/index';
+import { runOpenCodeRoles } from '#commands/opencode-roles/index';
 import { runOperator } from '#commands/operator/index';
 import { runOutdated } from '#commands/outdated/index';
 import { runIndex } from '#commands/prompt-index/index';
@@ -23,6 +24,13 @@ export const COMMAND_NODES: readonly CommandNode[] = [
     effect: 'query',
     run: (args) => runData('check', args),
   },
+  ...(['check', 'sync'] as const).map((command): CommandNode => ({
+    path: ['opencode', 'roles', command],
+    kind: 'command',
+    effect: command === 'check' ? 'query' : 'mutation',
+    options: '[--file <project.yml>]',
+    run: (args) => runOpenCodeRoles(command, args),
+  })),
   ...(['enqueue', 'pending', 'batch'] as const).map((command): CommandNode => ({
     path: ['memory', 'inbox', command],
     kind: 'command',

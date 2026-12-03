@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parse } from 'yaml';
 import { normalizeEol, parseFrontmatter, type Frontmatter } from '#shared/frontmatter';
 import { isRecord } from '#shared/guards';
-import { collectEntries, type IndexEntry } from '#lib/prompt-index';
+import { collectEntries, SKILL_PRESET_CONTRACT, type IndexEntry } from '#lib/prompt-index';
 import { externalArtifactPath, confinedProjectPath } from '#lib/artifacts';
 import { historicalArtifactPath } from '#lib/artifact-migration';
 
@@ -208,7 +208,9 @@ function presetData(data: unknown, file: string): PresetData {
 }
 
 export async function presets(): Promise<PresetDoc[]> {
-  const list = (await indexEntries()).filter((e) => e.kind === 'preset');
+  const list = (await indexEntries()).filter(
+    (e) => e.kind === 'preset' && !e.applicableTo.includes(SKILL_PRESET_CONTRACT),
+  );
   return Promise.all(
     list.map(async (e) => {
       const data = presetData(parse(await readRepo(e.path)), e.path);

@@ -1,13 +1,94 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Пресет — presets/<key>.yml",
+  "$defs": {
+    "skillReference": {
+      "anyOf": [
+        { "$ref": "skill-frontmatter.schema.json#/properties/name" },
+        { "$ref": "skill-frontmatter.schema.json#/properties/metadata/properties/extends" }
+      ]
+    }
+  },
   "type": "object",
-  "required": ["key", "title", "contract", "modules", "role_skills"],
+  "required": ["key", "title", "contract"],
+  "if": { "properties": { "contract": { "const": "agent-operational-contract-v2-1" } } },
+  "then": {
+    "propertyNames": {
+      "enum": [
+        "key",
+        "title",
+        "contract",
+        "skills",
+        "external_skills",
+        "skill_triggers",
+        "role_profiles"
+      ]
+    },
+    "dependentRequired": {
+      "skill_triggers": ["role_profiles"],
+      "role_profiles": ["skill_triggers"]
+    },
+    "anyOf": [
+      { "required": ["skills"], "properties": { "skills": { "minItems": 1 } } },
+      {
+        "required": ["external_skills"],
+        "properties": { "external_skills": { "minProperties": 1 } }
+      }
+    ]
+  },
+  "else": {
+    "required": ["modules", "role_skills"],
+    "properties": {
+      "skills": false,
+      "external_skills": false,
+      "skill_triggers": false,
+      "role_profiles": false
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "key": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "title": { "type": "string", "minLength": 1, "maxLength": 120 },
     "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "skills": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "skill-frontmatter.schema.json#/properties/name" }
+    },
+    "external_skills": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "skill-frontmatter.schema.json#/properties/metadata/properties/extends"
+      },
+      "additionalProperties": {
+        "$ref": "skill-frontmatter.schema.json#/properties/metadata/properties/extends-source"
+      }
+    },
+    "skill_triggers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/skillReference" },
+      "additionalProperties": { "type": "string", "pattern": "\\S" }
+    },
+    "role_profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description", "skills"],
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string", "pattern": "\\S" },
+          "skills": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/skillReference" }
+          }
+        }
+      }
+    },
     "modules": {
       "type": "array",
       "minItems": 1,

@@ -18,6 +18,10 @@ npx ai --help                 # дерево всего, что видно в э
 npx ai                        # оболочка с переходом по уровням
 ```
 
+Для контракта v2.1 доступны `ai data check` и `ai opencode roles sync | check`.
+Последние готовят проектный каталог OpenCode V2 без harness: новый сеанс начинает
+`orchestrator`, прикладные роли подключённых пресетов видны в `Shift+Tab`.
+
 ## Скрипты
 
 - `ai check` — проверки из `.oc3/ai-core.yml` и обязательные `tree check`,

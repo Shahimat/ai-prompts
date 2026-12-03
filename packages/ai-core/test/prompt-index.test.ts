@@ -292,10 +292,177 @@ describe('collectEntries: presets', () => {
       'key: p\ntitle: t\ncontract: core\nmodules: [{key: old}]\n',
       /не применим к «core»/,
     ],
+    ['skills в пресете модулей', preset('modules: [{key: m}]\nskills: [a11y]\n'), /пресетам v2.1/],
+    [
+      'skill_triggers в пресете модулей',
+      preset('modules: [{key: m}]\nskill_triggers: {a11y: При проверке интерфейса}\n'),
+      /пресетам v2.1/,
+    ],
+    [
+      'role_profiles в пресете модулей',
+      preset(
+        'modules: [{key: m}]\nrole_profiles: {reviewer: {description: Проверяет, skills: [a11y]}}\n',
+      ),
+      /пресетам v2.1/,
+    ],
   ])('ошибка: %s', async (_name, content, message) => {
     await base();
     await put('presets/p.yml', content);
     await expect(collectEntries(root)).rejects.toThrow(message);
+  });
+});
+
+describe('collectEntries: пресеты skills v2.1', () => {
+  const contract = 'agent-operational-contract-v2-1';
+  const header = `key: web\ntitle: Веб-разработка\ncontract: ${contract}\n`;
+  const file = 'presets/web.yml';
+  const triggers = { a11y: 'При проверке доступности', 'web-style': 'При создании интерфейса' };
+  const profiles = {
+    developer: { description: 'Создаёт интерфейс', skills: ['a11y', 'web-style'] },
+    reviewer: { description: 'Проверяет доступность', skills: ['a11y'] },
+  };
+  const profiled = (conditions: unknown = triggers, roles: unknown = profiles): string =>
+    `skills: [a11y]\nexternal_skills: {web-style: other/repo}\nskill_triggers: ${JSON.stringify(conditions)}\nrole_profiles: ${JSON.stringify(roles)}`;
+
+  beforeEach(async () => {
+    await put('prompts/contract.md', `---\nkey: ${contract}\nkind: contract\n---\n`);
+    await put(
+      'skills/a11y/SKILL.md',
+      '---\nname: a11y\ndescription: Доступность интерфейса\n---\n',
+    );
+    await put(
+      'skills/foreign/SKILL.md',
+      '---\nname: foreign\ndescription: Не входит в пресет\n---\n',
+    );
+  });
+
+  it('публикует внешний skill в пресете и меняет SHA при добавлении внутреннего', async () => {
+    const first = `${header}external_skills:\n  web-style: https://example.org/web\n`;
+    await put(file, first);
+    const initial = (await collectEntries(root)).entries.find((entry) => entry.kind === 'preset');
+    expect(initial).toMatchObject({
+      key: 'web',
+      path: file,
+      applicableTo: [contract],
+      sha256: sha256(first),
+    });
+
+    const expanded = `${first}skills: [a11y]\n`;
+    await put(file, expanded);
+    const { entries } = await collectEntries(root);
+    const updated = entries.find((entry) => entry.kind === 'preset');
+    expect(updated).toEqual({ ...initial, sha256: sha256(expanded) });
+    expect(updated?.sha256).not.toBe(initial?.sha256);
+    const index = renderIndex(entries, { rawBase: RAW, generatedAt: AT });
+    expect(index).toContain(`raw: ${RAW}/${file}`);
+    expect(index).toContain(`applicable_to: [${contract}]`);
+
+    await put(
+      'skills/legacy--name/SKILL.md',
+      '---\nname: legacy--name\ndescription: Внутреннее имя старого формата\n---\n',
+    );
+    let previous = updated;
+    for (const body of [
+      'external_skills: {web-style: other/repo}\nskill_triggers: {web-style: При создании интерфейса}\nrole_profiles: {developer: {description: Создаёт интерфейс, skills: [web-style]}}',
+      profiled(),
+      profiled({ ...triggers, a11y: 'При изменении интерфейса' }),
+      profiled(triggers, {
+        ...profiles,
+        reviewer: { ...profiles.reviewer, description: 'Проверяет весь интерфейс' },
+      }),
+      profiled(triggers, {
+        ...profiles,
+        reviewer: { ...profiles.reviewer, skills: ['a11y', 'web-style'] },
+      }),
+      'skills: [a11y]\nskill_triggers: {a11y: При проверке доступности}\nrole_profiles: {accessibility-reviewer: {description: Проверяет доступность, skills: [a11y]}}',
+      'skills: [legacy--name]\nskill_triggers: {legacy--name: При проверке старого проекта}\nrole_profiles: {reviewer: {description: Проверяет старый проект, skills: [legacy--name]}}',
+    ]) {
+      const content = `${header}${body}\n`;
+      await put(file, content);
+      const current = (await collectEntries(root)).entries.find((entry) => entry.kind === 'preset');
+      expect(current).toEqual({ ...initial, sha256: sha256(content) });
+      expect(current?.sha256).not.toBe(previous?.sha256);
+      previous = current;
+    }
+  });
+
+  it.each([
+    ['skills: []\nexternal_skills: {}', /хотя бы один skill/],
+    ['skills: [missing]', /skill «missing» нет в индексе/],
+    ['skills: [a11y, a11y]', /повтор имени/],
+    ['skills: a11y', /списком имён/],
+    ['skills: [a11y]\nexternal_skills: {a11y: other/repo}', /и в external_skills/],
+    ['external_skills: [web-style]', /картой источников/],
+    ['external_skills: {web-style: ""}', /источник для skills add/],
+    ['external_skills: {web-style: --all}', /источник для skills add/],
+    ['external_skills: {"a/b": other/repo}', /имя внешнего skill/],
+    ['skills: [a11y]\nmodules: [{key: old}]', /неизвестные поля пресета v2.1: modules/],
+    ['skills: [a11y]\nskill_triggers: {a11y: При проверке}', /должны присутствовать вместе/],
+    ['skills: [a11y]\nrole_profiles: {}', /должны присутствовать вместе/],
+    [profiled(null), /картой условий/],
+    [profiled([]), /картой условий/],
+    [profiled({}), /нет skill_triggers.a11y/],
+    [profiled({ a11y: triggers.a11y }), /нет skill_triggers.web-style/],
+    [profiled({ ...triggers, foreign: 'При работе' }), /skill «foreign» не объявлен/],
+    ...[' \t ', 1].map((value): [string, RegExp] => [
+      profiled({ ...triggers, a11y: value }),
+      /skill_triggers.a11y должен задавать непустое условие/,
+    ]),
+    ...[null, {}].map((value): [string, RegExp] => [
+      profiled(triggers, value),
+      /непустой картой ролей/,
+    ]),
+    ...['1reviewer', 'reviewer--web'].map((role): [string, RegExp] => [
+      profiled(triggers, { [role]: profiles.developer }),
+      /недопустимое имя роли/,
+    ]),
+    [profiled(triggers, { developer: null }), /должен быть объектом/],
+    [
+      profiled(triggers, { developer: { ...profiles.developer, model: 'some-model' } }),
+      /неизвестные поля role_profiles.developer: model/,
+    ],
+    ...[' \t ', 1].map((description): [string, RegExp] => [
+      profiled(triggers, { developer: { ...profiles.developer, description } }),
+      /description должен быть непустой строкой/,
+    ]),
+    [
+      profiled(triggers, { developer: { skills: ['a11y', 'web-style'] } }),
+      /description должен быть непустой строкой/,
+    ],
+    [profiled(triggers, { developer: { description: 'Создаёт интерфейс' } }), /непустым списком/],
+    ...[[], 'a11y', [1]].map((skills): [string, RegExp] => [
+      profiled(triggers, { developer: { ...profiles.developer, skills } }),
+      /непустым списком/,
+    ]),
+    [
+      profiled(triggers, { developer: { ...profiles.developer, skills: ['a11y', 'a11y'] } }),
+      /повтор имени в role_profiles.developer.skills/,
+    ],
+    ...['foreign', 'missing'].map((name): [string, RegExp] => [
+      profiled(triggers, { developer: { ...profiles.developer, skills: ['a11y', name] } }),
+      /не объявлен в пресете/,
+    ]),
+    [
+      profiled(triggers, { reviewer: profiles.reviewer }),
+      /skill «web-style» не назначен ни одной роли/,
+    ],
+    [
+      profiled(triggers, {
+        developer: { description: 'Создаёт интерфейс', skills: ['web-style'] },
+      }),
+      /skill «a11y» не назначен ни одной роли/,
+    ],
+    [
+      'skills: [a11y]\nskill_triggers: {a11y: Проверка, a11y: Другая проверка}\nrole_profiles: {reviewer: {description: Проверяет, skills: [a11y]}}',
+      /невалидный YAML/,
+    ],
+    [
+      'skills: [a11y]\nskill_triggers: {a11y: При проверке}\nrole_profiles: {reviewer: {description: Проверяет, skills: [a11y]}, reviewer: {description: Перепроверяет, skills: [a11y]}}',
+      /невалидный YAML/,
+    ],
+  ])('отвергает неверное объявление: %s', async (body, error) => {
+    await put(file, `${header}${body}\n`);
+    await expect(collectEntries(root)).rejects.toThrow(error);
   });
 });
 

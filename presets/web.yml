@@ -1,0 +1,73 @@
+key: web
+title: Веб-разработка на TypeScript и JavaScript
+contract: agent-operational-contract-v2-1
+external_skills:
+  typescript-write: https://github.com/metabase/metabase
+  frontend-design: https://github.com/anthropics/skills
+  vercel-react-best-practices: https://github.com/vercel-labs/agent-skills
+  web-design-guidelines: https://github.com/vercel-labs/agent-skills
+  vercel-composition-patterns: https://github.com/vercel-labs/agent-skills
+  astro: https://github.com/astrolicious/agent-skills
+  tanstack-query-best-practices: https://github.com/deckardger/tanstack-agent-skills
+  fastify-best-practices: https://github.com/mcollina/skills
+  supabase-postgres-best-practices: https://github.com/supabase/agent-skills
+  drizzle: https://github.com/drizzle-team/drizzle-orm/tree/beta/drizzle-kit/skills/drizzle
+  playwright-best-practices: https://github.com/currents-dev/playwright-best-practices-skill
+  vitest: https://github.com/antfu/skills
+  rust-best-practices: https://github.com/apollographql/skills
+  rust-async-patterns: https://github.com/wshobson/agents
+  tauri-v2: https://github.com/nodnarbnitram/claude-code-extensions
+skill_triggers:
+  typescript-write: Перед правкой JS, JSX, TS или TSX, включая тесты и конфигурацию, применяй соглашения по коду и проверке типов с учётом правил проекта.
+  frontend-design: Когда нужно придумать или изменить визуальное решение экрана, подбери композицию, типографику и цвет. Для реализации утверждённого макета это не требуется.
+  vercel-react-best-practices: Когда пишешь React-страницу или компонент с нуля, меняешь их поведение либо разбираешь производительность, проверь загрузку данных, размер JS и повторные рендеры.
+  web-design-guidelines: Когда проверяешь готовый интерфейс на удобство и доступность, оцени навигацию с клавиатуры, фокус, формы и обратную связь.
+  vercel-composition-patterns: Когда проектируешь публичный API React-компонента или упрощаешь сочетания его вариантов и флагов, выбери способ композиции.
+  astro: Когда создаёшь или меняешь страницы, компоненты, острова, коллекции контента или конфигурацию Astro, проверь границу между статической выдачей и клиентским JS.
+  tanstack-query-best-practices: Когда меняешь получение серверных данных через TanStack Query, ключи кэша, мутации, инвалидацию или предзагрузку, проверь, какие данные и когда увидит интерфейс.
+  fastify-best-practices: Когда добавляешь, меняешь или отлаживаешь маршрут, плагин, хук, схему запроса или ответа Fastify, проверь HTTP-контракт и обработку ошибок.
+  supabase-postgres-best-practices: Когда меняешь таблицы, SQL, индексы, транзакции или RLS в PostgreSQL либо разбираешь план запроса и блокировки, проверь влияние на данные и нагрузку.
+  drizzle: Когда работаешь со схемой, запросом, конфигурацией или миграцией Drizzle, проверь соответствие ORM и ожидаемого SQL.
+  playwright-best-practices: Когда пишешь или разбираешь браузерный E2E-сценарий, запусти тест, дождись результата и используй ошибку и trace для повторной проверки.
+  vitest: Когда пишешь или разбираешь модульный либо интеграционный тест на Vitest, проверь ожидаемое поведение, изоляцию и результат прогона.
+  rust-best-practices: Когда пишешь, меняешь или ревьюишь Rust-код, проверь владение данными, обработку ошибок и тестируемость.
+  rust-async-patterns: Когда задача касается конкурентной работы в Rust, задач Tokio, каналов, отмены или завершения фоновой работы, проверь их жизненный цикл.
+  tauri-v2: Когда меняешь связь WebView с нативной частью Tauri v2, команды invoke, события, плагины, разрешения или сборку приложения, проверь поведение на этой границе.
+role_profiles:
+  ui-designer:
+    description: Разработать визуальное решение экрана и передать его для реализации.
+    skills: [frontend-design]
+  frontend-developer:
+    description: Реализовать React-интерфейс веб-приложения, его компоненты и работу с серверными данными.
+    skills:
+      - typescript-write
+      - vercel-react-best-practices
+      - vercel-composition-patterns
+      - tanstack-query-best-practices
+  landing-developer:
+    description: Разработать лендинг на Astro, подключая JS/TS для интерактивности и React только для островов, которым он нужен.
+    skills: [astro, typescript-write, vercel-react-best-practices]
+  backend-developer:
+    description: Реализовать и проверить HTTP API на Fastify.
+    skills: [fastify-best-practices, typescript-write]
+  database-engineer:
+    description: Разработать или проверить схему, запросы и миграции для PostgreSQL и Drizzle.
+    skills: [drizzle, supabase-postgres-best-practices, typescript-write]
+  rust-developer:
+    description: Реализовать и проверить Rust-логику, включая конкурентную работу, если она нужна задаче.
+    skills: [rust-best-practices, rust-async-patterns]
+  tauri-developer:
+    description: Реализовать сценарий Tauri v2 от React-интерфейса в WebView до нативной команды на Rust.
+    skills:
+      - tauri-v2
+      - typescript-write
+      - vercel-react-best-practices
+      - vercel-composition-patterns
+      - tanstack-query-best-practices
+      - rust-best-practices
+  test-engineer:
+    description: Воспроизвести требование тестом, разобрать результат и повторить проверку. Дефект приложения передать разработчику, ошибку теста исправить в этой роли.
+    skills: [playwright-best-practices, vitest, typescript-write]
+  ui-reviewer:
+    description: Проверить уже реализованный UI и вернуть замечания с указанием места и причины.
+    skills: [web-design-guidelines, typescript-write]

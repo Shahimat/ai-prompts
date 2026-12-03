@@ -35,7 +35,7 @@ Node ≥ 24. macOS, Linux, Windows.
 
 ## Команды
 
-Mutation — `memory build`, `adapters sync`, `delta close`,
+Mutation — `memory build`, `adapters sync`, `opencode roles sync`, `delta close`,
 `expect init`, `expect judge`, `expect report --html`, `index build`,
 `role run`, `role channel`; остальные — query.
 
@@ -67,6 +67,13 @@ Mutation — `memory build`, `adapters sync`, `delta close`,
   сообщает: содержимое перенести в источник.
 - `ai adapters check` — сверка файлов адаптеров с `AGENTS.md` и
   `.agents/` без записи.
+- `ai opencode roles sync | check` — команда для контракта **v2.1**.
+  По `.oc/project.yml` и принятым снимкам `.oc/presets/` настраивает в
+  `.opencode/opencode.jsonc` общий `default_agent` и агентов всех выбранных
+  пресетов. `check` только проверяет: 0 — актуально, 1 — нужна синхронизация
+  или есть конфликт. `--file <project.yml>` позволяет проверить и применить
+  согласованный набор до записи итогового checkpoint. См. [протокол
+  поставки](../../skills/source-sync/references/v2-1.md#агенты-opencode-v2).
 - `ai expect init` — каркас ожиданий в проекте: точка входа
   `expectations/index.expect.ts`, пример файла с бюджетом, npm-скрипты,
   `.gitignore`.

@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -308,6 +309,39 @@ describe('ai adapters check', () => {
     expect(existsSync(path.join(root, '.codex/config.toml'))).toBe(false);
     expect(await main(['adapters', 'sync', '--root', root], NOW)).toBe(0);
     expect(await main(['adapters', 'check', '--root', root], NOW)).toBe(0);
+  });
+});
+
+describe('ai opencode roles', () => {
+  it('проверяет без записи и применяет согласованный выбор до обновления checkpoint', async () => {
+    const config = path.join(root, '.opencode/opencode.jsonc');
+    const contract = 'agent-operational-contract-v2-1';
+    const project = `sync:\n  contract: {key: ${contract}}\n`;
+    const preset = [
+      'key: docs',
+      'title: Документация',
+      `contract: ${contract}`,
+      'external_skills: {writing: owner/repo}',
+      'skill_triggers: {writing: При правке текста}',
+      'role_profiles: {writer: {description: Написать текст, skills: [writing]}}',
+    ].join('\n');
+    const sha = createHash('sha256').update(preset).digest('hex');
+    const candidate = '.oc/project.pending.yml';
+    await put('.oc/project.yml', project);
+    await put('.oc/presets/docs.yml', preset);
+    await put(candidate, `${project}  presets: {docs: ${sha}}\n`);
+    const roles = (mode: string, ...args: string[]) =>
+      main(['opencode', 'roles', mode, '--root', root, ...args], NOW);
+    expect(await roles('check', '--file', candidate)).toBe(1);
+    expect(existsSync(config)).toBe(false);
+    expect(await roles('sync', '--file', candidate)).toBe(0);
+    expect(await roles('check', '--file', candidate)).toBe(0);
+    expect(await readFile(config, 'utf8')).toContain('"docs/writer"');
+    expect(await readFile(path.join(root, '.oc/project.yml'), 'utf8')).toBe(project);
+    expect(await roles('check')).toBe(1);
+    expect(await roles('sync')).toBe(0);
+    expect(await readFile(config, 'utf8')).not.toContain('"docs/writer"');
+    expect(await roles('check')).toBe(0);
   });
 });
 
