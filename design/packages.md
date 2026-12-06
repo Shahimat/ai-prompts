@@ -84,6 +84,10 @@ skills:
   `node scripts/packages-check.ts` — строка `npm run ci`: crit — пин не
   равен версии или в npm новее, чем в репозитории; warn — «требуется
   публикация», недоступный npm проверку не роняет.
+- При изменении `packages/ai-core/package.json`, даже только версии или пина,
+  сверь изменения с [условиями кэширования `bounded-guards.test.ts`](incremental-verification.md#реальная-область-ordinaryscripted-reuse).
+  Если условия по-прежнему выполнены, обнови SHA-256 манифеста в
+  [`ordinary.ts`](../packages/ai-core/src/lib/proof/ordinary.ts).
 - Порядок публикации: `packages/ai-core`, затем `packages/oc3` (он
   зависит от ai-core); `npm publish` в каталоге пакета —
   `prepublishOnly` сам выполняет проверки пакета. Точный порядок подготовки

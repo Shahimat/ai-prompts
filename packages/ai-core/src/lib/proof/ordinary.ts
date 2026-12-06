@@ -17,7 +17,7 @@ const approved: Record<string, string> = {
   'vitest.bounded.config.ts': '66d98a0c9a8631840391d1634de02d50c27a47434083cf02b211b323df7c27b3',
   'src/shared/guards.ts': '95cbb2c71a7069ad8553e120de29608396617b43eb723e15d9bbcf106dcd8065',
   'tsconfig.json': '88098467c6ae4aa0e15558f644f32dc4442ba7dd5aee7ee53a9a6cf14617f989',
-  'package.json': '6ad52081ed00f39e8b01197f2750d1915593d2f572dc8b75a5a5beef9a197e48',
+  'package.json': 'a8f349946ca6238b67f47c89b9e43b7f3d55e66acca94fa9c3678eb7942e1478',
 };
 const approvedRoot: Record<string, string> = {
   'tsconfig.base.json': '9ca0089519497c4b78ab5296aa79849fea1112ab816ae13783c4657fcf0e13a6',
