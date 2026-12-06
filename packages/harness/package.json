@@ -1,6 +1,6 @@
 {
   "name": "@shahimat/harness",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Автоматы (harness) для проектов на контрактах ai-prompts: docs-delta, source-sync, plan-review",
   "license": "MIT",
   "author": "Gevorg Nakhapetyan",

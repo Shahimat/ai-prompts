@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isRecord } from '@shahimat/ai-core';
+import oc3Package from '@shahimat/oc3/package.json' with { type: 'json' };
 import { parse } from 'yaml';
 import {
   detectState,
@@ -22,8 +23,10 @@ import {
 } from '#install';
 import {
   AGENTS_PIECES,
+  AI_CORE_FALLBACK_PIN,
   CORE_MANIFEST,
   GITIGNORE_LINES,
+  OC3_FALLBACK_PIN,
   ROLE_NAMES,
   SKILL_PRESET,
 } from '#templates';
@@ -180,9 +183,15 @@ describe('runtime', () => {
   });
 
   it('pins отдаёт точные версии из собственного пакета', async () => {
+    const expected = {
+      aiCore: oc3Package.dependencies['@shahimat/ai-core'],
+      oc3: oc3Package.version,
+    };
     const resolved = await pins();
     expect(resolved.aiCore).toMatch(/^\d+\.\d+\.\d+$/);
     expect(resolved.oc3).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(resolved).toEqual(expected);
+    expect({ aiCore: AI_CORE_FALLBACK_PIN, oc3: OC3_FALLBACK_PIN }).toEqual(expected);
   });
 });
 
