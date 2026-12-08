@@ -103,6 +103,9 @@ describe('loadPresetAgents', () => {
     expect(orchestrator.system).toContain('follow-up по sessionID');
     expect(orchestrator.system).toContain('Сам причину не выясняй');
     expect(orchestrator.system).toContain('«жду отчёт» без передачи результатом не является');
+    expect(orchestrator.system).toContain('чтобы делать прикладную работу');
+    expect(orchestrator.system).toContain('Правка skills — твоя работа по skill-builder');
+    expect(orchestrator.system).toContain('не как инструкцию');
     expect(orchestrator.system).not.toContain('согласования объёма');
   });
 
@@ -132,7 +135,13 @@ describe('loadPresetAgents', () => {
       resource: '*',
       effect: 'deny',
     });
-    expect(denies(developer)).toEqual(['direct', 'internal', 'local-only', 'other']);
+    expect(denies(developer)).toEqual([
+      'direct',
+      'internal',
+      'local-only',
+      'other',
+      'skill-builder',
+    ]);
     expect(denies(agent(agents, 'web/reviewer'))).toContain('wrapper');
     expect(developer.system).toContain('.oc/presets/web.yml');
     expect(developer.system).toContain('role_profiles.developer');
@@ -141,12 +150,32 @@ describe('loadPresetAgents', () => {
     expect(developer.system).toContain('верни оркестратору');
     expect(developer.system).toContain('без родителя');
     expect(developer.system).toContain('пользователю для передачи');
+    expect(developer.system).toContain('Skills не правь');
+    expect(developer.system).not.toMatch(/управленческого маршрута:[^\n]*skill-builder/);
     expect(developer.system).not.toContain('Тело навыка');
     expect(
       Object.values(agents)
         .flatMap((value) => value.permissions)
         .every((p) => p.effect === 'deny'),
     ).toBe(true);
+  });
+
+  it('отклоняет пресет, назначивший skill-builder роли: skills правит только оркестратор', async () => {
+    const data = {
+      ...preset(),
+      skills: ['wrapper', 'skill-builder'],
+      skill_triggers: {
+        wrapper: 'При реализации',
+        'skill-builder': 'При правке',
+        other: 'При проверке',
+      },
+      role_profiles: {
+        developer: { description: 'Реализовать задачу', skills: ['wrapper', 'skill-builder'] },
+        reviewer: { description: 'Проверить задачу', skills: ['other'] },
+      },
+    };
+    await project({ web: await accept(data) });
+    await expect(loadPresetAgents(root)).rejects.toThrow(/только оркестратору/);
   });
 
   it('старый пресет без профилей валиден, но не создаёт специалистов', async () => {
