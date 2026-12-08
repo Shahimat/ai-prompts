@@ -518,3 +518,168 @@ describe('loadPresetAgents', () => {
     }
   });
 });
+
+describe('проектные роли .oc/roles.yml', () => {
+  async function roles(source: string): Promise<void> {
+    await put('.oc/roles.yml', source);
+  }
+
+  it('создаёт кастомную роль project/<имя> со своим профилем, триггерами и текстом', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('other');
+    await roles(
+      [
+        'roles:',
+        '  release-engineer:',
+        '    description: Собрать релиз и подготовить материалы к публикации.',
+        '    skills: [wrapper]',
+        '    triggers: { wrapper: Перед сборкой релиза }',
+        '    system: Окно игры не показывать.',
+        '',
+      ].join('\n'),
+    );
+    const agents = await loadPresetAgents(root);
+    const role = agent(agents, 'project/release-engineer');
+    expect(role.mode).toBe('all');
+    expect(role.description).toBe('Собрать релиз и подготовить материалы к публикации.');
+    expect(role.system).toContain('Ты project/release-engineer; одна роль на сессию.');
+    expect(role.system).toContain('.oc/roles.yml, roles.release-engineer');
+    expect(role.system.endsWith('Окно игры не показывать.')).toBe(true);
+    expect(role.permissions[0]).toEqual({ action: 'subagent', resource: '*', effect: 'deny' });
+    expect(denies(role)).not.toContain('wrapper');
+    expect(denies(role)).toContain('other');
+    expect(denies(role)).toContain('skill-builder');
+    expect(agent(agents, 'orchestrator').system).toContain('project/release-engineer');
+  });
+
+  it('наследует через extends профиль и описание поставляемой роли', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await roles(
+      [
+        'roles:',
+        '  release-engineer:',
+        '    extends: web/developer',
+        '    skills: { add: [other] }',
+        '    triggers: { other: Перед проверкой }',
+        '',
+      ].join('\n'),
+    );
+    const role = agent(await loadPresetAgents(root), 'project/release-engineer');
+    expect(role.description).toBe('Реализовать задачу');
+    expect(denies(role)).not.toContain('wrapper');
+    expect(denies(role)).not.toContain('other');
+  });
+
+  it('правит поставляемую роль: описание, состав skills, дополнение к system и модель', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('local-only');
+    await roles(
+      [
+        'roles:',
+        '  web/reviewer:',
+        '    description: Проверить UI мода и вернуть замечания.',
+        '    skills: { add: [local-only], remove: [other] }',
+        '    system: Сначала проверяй changelog.',
+        '    model: zai-coding-plan/glm-5.3#high',
+        '',
+      ].join('\n'),
+    );
+    const agents = await loadPresetAgents(root);
+    const reviewer = agent(agents, 'web/reviewer');
+    expect(reviewer.description).toBe('Проверить UI мода и вернуть замечания.');
+    expect(reviewer.model).toBe('zai-coding-plan/glm-5.3#high');
+    expect(reviewer.system).toContain('.oc/presets/web.yml');
+    expect(reviewer.system.endsWith('Сначала проверяй changelog.')).toBe(true);
+    expect(denies(reviewer)).not.toContain('local-only');
+    expect(denies(reviewer)).toContain('other');
+    expect(denies(reviewer)).toContain('wrapper');
+    const developer = agent(agents, 'web/developer');
+    expect(denies(developer)).toContain('local-only');
+    expect(developer.model).toBeUndefined();
+  });
+
+  it('skills.add оркестратору явно разрешает прикладной skill, а дополнение уходит в system', async () => {
+    await project();
+    await skill('typescript-write');
+    await skill('flow');
+    await roles(
+      [
+        'roles:',
+        '  orchestrator:',
+        '    skills: { add: [typescript-write] }',
+        '    system: В этом проекте релизы ведёт release-engineer.',
+        '',
+      ].join('\n'),
+    );
+    const orchestrator = agent(await loadPresetAgents(root), 'orchestrator');
+    expect(denies(orchestrator)).toEqual(['direct', 'internal']);
+    expect(orchestrator.system.endsWith('В этом проекте релизы ведёт release-engineer.')).toBe(
+      true,
+    );
+  });
+
+  it('отклоняет неизвестные поля файла и роли, extends и triggers в правке поставляемой роли', async () => {
+    await project({ web: await accept() });
+    await roles('extra: true\nroles: {}\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/неизвестные поля: extra/);
+    await roles('roles:\n  web/reviewer:\n    extends: web/developer\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/неизвестные поля: extends/);
+    await roles('roles:\n  web/reviewer:\n    triggers: { other: При проверке }\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/неизвестные поля: triggers/);
+    await roles('roles:\n  release-engineer:\n    description: Роль\n    unknown: 1\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/неизвестные поля: unknown/);
+  });
+
+  it('отклоняет extends на оркестратора и несуществующую роль, пространство имён project и правку отсутствующей роли', async () => {
+    await project({ web: await accept() });
+    await roles('roles:\n  release-engineer:\n    extends: orchestrator\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/оркестратор не бывает базой/);
+    await roles('roles:\n  release-engineer:\n    extends: web/missing\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/нет такой поставляемой роли/);
+    await roles('roles:\n  project/release-engineer:\n    description: Роль\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/без пространства имён project/);
+    await roles('roles:\n  web/missing:\n    description: Роль\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/нет поставляемой роли web\/missing/);
+  });
+
+  it('отклоняет непоставленный skill, триггер вне профиля и профильный skill без триггера', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await roles('roles:\n  release-engineer:\n    description: Роль\n    skills: [nope]\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/«nope» не поставлен и не объявлен/);
+    await roles('roles:\n  release-engineer:\n    description: Роль\n    skills: [wrapper]\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/нет triggers\.wrapper/);
+    await roles(
+      'roles:\n  release-engineer:\n    description: Роль\n    skills: [wrapper]\n    triggers: { wrapper: При сборке, nope: Никогда }\n',
+    );
+    await expect(loadPresetAgents(root)).rejects.toThrow(
+      /triggers\.nope: skill не входит в профиль/,
+    );
+  });
+
+  it('отклоняет remove вне профиля роли и ключ пресета project', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await roles('roles:\n  web/reviewer:\n    skills: { remove: [wrapper] }\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/«wrapper» не входит в профиль роли/);
+    await project({ project: await accept(preset('project'), 'project') });
+    await expect(loadPresetAgents(root)).rejects.toThrow(/зарезервирован для проектных ролей/);
+  });
+
+  it('требует description проектной роли без extends', async () => {
+    await project();
+    await roles('roles:\n  release-engineer:\n    system: Просто текст\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/нужно description/);
+  });
+
+  it('не даёт удалить базу, нужную разрешённой обёртке', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper', { extends: 'goals' });
+    await skill('goals');
+    await roles('roles:\n  web/developer:\n    skills: { remove: [goals] }\n');
+    await expect(loadPresetAgents(root)).rejects.toThrow(/«goals» нужен обёртке «wrapper»/);
+  });
+});

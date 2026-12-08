@@ -47,6 +47,16 @@ describe('syncPresetAgentConfig', () => {
     expect(await readdir(path.dirname(file))).toEqual(['opencode.jsonc']);
   });
 
+  it('принимает проектную роль project/<имя> как управляемую запись', async () => {
+    const root = await fixture();
+    await syncPresetAgentConfig(root, { ...agents, 'project/release-engineer': agent }, 'sync');
+    const source = await readFile(path.join(root, '.opencode/opencode.jsonc'), 'utf8');
+    expect(source).toContain('<!-- ai-presets:v1:project/release-engineer:');
+    expect(
+      await syncPresetAgentConfig(root, { ...agents, 'project/release-engineer': agent }, 'check'),
+    ).toBe(false);
+  });
+
   it('сохраняет чужой JSONC и удаляет только собственные устаревшие роли', async () => {
     const root = await fixture(
       '{\r\n  // Keep this\r\n  "agents": {"mine": {"system": "User",},},\r\n  "model": "x/y",\r\n}\r\n',
