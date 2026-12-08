@@ -269,7 +269,7 @@ git NUL/fixture/module/path errors. Пользователь потребова�
 с подтверждёнными поломками их инфраструктуры.
 
 Оставшийся обязательный порядок: format → четыре builds
-(`ai-core`, `harness`, `cli`, `oc3`) → models:check → все статические typechecks
+(`ai-core`, `harness`, `cli`, `oc3`) → все статические typechecks
 (`typecheck:ai-core`, `typecheck:harness`, `typecheck:cli`, `typecheck:oc3`,
 `tsc:expectations`, `tsc:packages`, `tsc:scripts`) → lint → packages:check →
 index:check. Ошибка любой из этих стадий по-прежнему даёт ненулевой exit CI.

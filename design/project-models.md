@@ -2,39 +2,31 @@
 
 ## Локальная схема ai-prompts
 
-Единственная ручная декларация — корневой `manifest.json`; его значения
-и структура не поддерживаются второй копией в документации.
+Проектные модели в этом checkout не задаются: корневой `opencode.jsonc`
+не содержит `model` и моделей агентов, `manifest.json` отсутствует.
+Новая сессия берёт модель из глобальной настройки OpenCode; модель уже
+открытой сессии и внешний `--model` не меняются. Модель для задачи
+выбирают глобальной настройкой или явно в сессии, а не проектным конфигом;
+значение глобальной настройки в документации не дублируется.
 Локальный ai-prompts работает обычным build без OC3-плагина,
 обязательных ролей, брифинга и генерации `.opencode/agents`.
 
-Обслуживание выполняет repo-native скрипт `scripts/project-models.ts`:
-`npm run models:apply`, затем `npm run models:check`, без AI и без
-OC3 refresh/adapters sync. Скрипт обслуживает root `model` и native
-overrides конфигурации OpenCode, не генерирует роли и инструкции,
-не меняет shared `agents/`, глобальные настройки и дефолты потребителей.
-Снятие override записывает resolved default, не удаляет native агента.
-Явная модель уже открытой сессии и внешний `--model` не project default.
-Mapping Codex не обещается.
+Repo-native скрипт `scripts/project-models.ts`, команды
+`npm run models:apply` / `models:check` / `models:test`, их стадии CI
+и корневой `manifest.json` удалены 2026-12-08. Локальное правило —
+`context/conventions/project-models.yml`; второй копии правила нет.
+Состав `npm run ci` задают `package.json` и `scripts/verification.ts`.
 
-Проекция хранится только в корневом `opencode.jsonc`: `model` и `agents`
-встроенных build, plan, general, explore, compaction, title, summary.
-Уже объявленные в этом конфиге агенты сохраняют инструкции; меняется только
-их модель. Новые роли из source `agents/` или overrides manifest не создаются.
-Default с `#variant` сохраняется у агентов; root `model` содержит базовую
-модель, поскольку OpenCode не сохраняет variant у root default.
-JSONC-комментарии и посторонние настройки сохраняются. `check` ничего
-не пишет, повторный `apply` не меняет даже mtime при неизменной проекции.
-
-`models:check` и `models:test` — отдельные стадии `npm run ci`; канон
-скриптов и стадий — `package.json` и `scripts/verification.ts`.
-Targeted Node tests проверяют fixtures, не продуктовые defaults потребителей.
-Старый PASS ниже относится только к прежнему срезу, не доказывает свежий CI.
-
-Локальное правило — `context/conventions/project-models.yml`.
 Пакетный resolver, CLI `ai models …`, harness/helper paths и adapters
-остаются продуктом v3, не способом настройки этого checkout.
+остаются продуктом v3 для проектов с корневым `manifest.json`,
+не способом настройки этого checkout. Shared `agents/`, их frontmatter
+`model` и дефолты потребителей локальными настройками не меняются.
 
 ## Историческое устройство 2026-11-07
+
+Механизм ниже действовал в этом checkout с 2026-11-07 по 2026-12-08
+и удалён; разделы до конца документа объясняют принятые решения,
+а не текущую процедуру.
 
 Пользователь одобрил единый root manifest вместо project.yml roles.models.
 В том срезе `roles` был overrides, не whitelist; приоритет resolver —
@@ -99,19 +91,18 @@ opencode api get '/api/agent/<id>?location%5Bdirectory%5D=%2FUsers%2Fshahimat%2F
 обрезается на 256k. Для проверки отдельных агентов использовать
 индивидуальные запросы с явным `location`, не обрезанный общий список.
 
-## Маршрут обслуживания и реализации
+## Маршрут проверки и границы
 
-- `manifest.json` → `npm run models:apply` / `npm run models:check` —
-  ручная декларация и штатный путь обслуживания.
+- Эффективная модель агента — запрос из «Runtime-диагностики»; проектного
+  обслуживания моделей в этом checkout нет.
 - `context/conventions/project-models.yml` — действующее локальное правило.
-- `design/packages.md` — границы пакетов для скрипта и launch paths.
+- `design/packages.md` — границы пакетов для продуктового resolver и launch paths.
 - `design/operator-centric-v3.md`, §0 и §2.8 — дизайн ролей, source
   frontmatter и разграничение manifest-mode с legacy defaults.
 - `design/roles.md` — историческое объяснение harness и runner;
   текущая модель ролей вынесена в operator-centric-v3.
-- `context/conventions/index-rebuild.yml` — при будущей правке
-  prompts, patterns, skills, agents или presets пересобирается индекс;
-  текущая фиксация эти источники не меняет.
+- `context/conventions/index-rebuild.yml` — при правке prompts, patterns,
+  skills, agents или presets пересобирается индекс.
 
 ## Финальная приёмка — run 2
 

@@ -82,8 +82,6 @@ async function main(): Promise<number> {
       `@shahimat/${name}`,
     ]),
     ...[
-      'models:check',
-      'models:test',
       'typecheck:ai-core',
       'typecheck:harness',
       'typecheck:cli',

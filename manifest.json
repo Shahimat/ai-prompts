@@ -1,5 +1,0 @@
-{
-  "version": 1,
-  "default": "openai/gpt-6.1-sol-fast",
-  "roles": {}
-}

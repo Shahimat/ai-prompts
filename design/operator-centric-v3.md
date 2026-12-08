@@ -161,13 +161,11 @@ v3 ещё не менялись. Следующий шаг — **7.1, шаг 1: 
 | librarian | `zai-coding-plan/glm-5.3#max` |
 | judge | `zai-coding-plan/glm-5.3-flash#low` |
 
-В ai-prompts локальные модели задаёт root `manifest.json`, а не source
-frontmatter: `npm run models:apply` / `npm run models:check` и совместимые
-`ai models list/set/apply/check`. Приоритет helper → базовая роль →
-default; производные сохраняют роли и инструкции. Пути harness,
-expect/plan-review helpers и ops runner используют общий resolver;
-см. `design/project-models.md`. Таблица выше и обязательное поле `model`
-описывают source defaults, а не эффективные модели manifest-mode.
+В ai-prompts проектные модели не задаются: root `manifest.json` отсутствует,
+`opencode.jsonc` не содержит `model`, новая сессия берёт модель из глобальной
+настройки OpenCode. Таблица выше и обязательное поле `model` описывают
+source defaults для потребителей, а не модели этого checkout; см.
+`design/project-models.md`.
 
 Без manifest сохраняется legacy-режим. Override в таком проекте:
 оператор правит `model` в frontmatter роли

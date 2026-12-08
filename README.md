@@ -51,24 +51,23 @@ v2, переход проекта — отдельное решение чере
 
 Node ≥24; `npm ci`, затем `npm run build`. Итоговая проверка —
 `npm run ci`; состав стадий задают `package.json` и `scripts/verification.ts`
-(format/build/models/typecheck/lint/packages/index). Package tests, memory и expectations
+(format/build/typecheck/lint/packages/index). Package tests, memory и expectations
 не входят в этот CI; нужные целевые тесты запускаются отдельно.
-Тесты локального скрипта моделей — `npm run models:test`, они также входят в CI.
 Не путай продуктовые команды `ai refresh`/`adapters sync` с локальной сборкой.
 Правила изменений — [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Модели этого проекта
 
-Модели задаются только в корневом [`manifest.json`](manifest.json).
-После правки manifest выполни `npm run models:apply`, затем
-`npm run models:check`: обе команды детерминированы и не вызывают AI.
-Repo-native скрипт обслуживает root model и native overrides, не
-генерирует роли и не меняет `agents/`. `models:check` — отдельная стадия CI.
+Проектные модели не задаются: в `opencode.jsonc` нет `model` и моделей
+агентов, `manifest.json` отсутствует. Новая сессия берёт модель из
+глобальной настройки OpenCode; модель уже открытой сессии не меняется.
+Модель для задачи выбирают глобальной настройкой или явно в сессии,
+а не проектным конфигом.
 
-Локальное обслуживание и отдельно исторический продуктовый resolver —
-[проектные модели](design/project-models.md).
-Это локальная настройка, не смена дефолтов потребителей и не обещание
-переключить явно выбранную модель уже открытой сессии.
+Правило — [project-models](context/conventions/project-models.yml);
+проверка эффективной модели агента и границы продуктового resolver —
+[проектные модели](design/project-models.md). Это локальная настройка,
+не смена дефолтов потребителей: shared `agents/` не меняются.
 
 ## Продуктовые дизайны v3
 

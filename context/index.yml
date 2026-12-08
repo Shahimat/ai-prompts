@@ -42,7 +42,7 @@ contract:
       summary: Явный выбор паттернов до плана промпта
     - key: project-models
       path: context/conventions/project-models.yml
-      summary: Единый manifest и repo-native обслуживание моделей
+      summary: Проектные модели не задаются, действует глобальная настройка OpenCode
     - key: expectations-repo-scan
       path: context/conventions/expectations-repo-scan.yml
       summary: Целевое исключение ignored-каталогов из expectations
@@ -78,7 +78,7 @@ contract:
     - path: design/packages.md
       summary: Архитектурные слои и релизный каскад пакетов
     - path: design/project-models.md
-      summary: Локальные модели и отдельно историческая приёмка manifest-mode
+      summary: Проект без проектных моделей и исторический manifest-mode
     - path: design/knowledge-inbox.md
       summary: Продуктовые inbox, гейты, execution artifacts и historical aliases
     - path: design/memory-bundles.md

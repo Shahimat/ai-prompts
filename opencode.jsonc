@@ -25,29 +25,5 @@
   "experimental": {
     "todo": true,
     "subagent_depth": 2
-  },
-  "model": "openai/gpt-6.1-sol-fast",
-  "agents": {
-    "build": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "plan": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "general": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "explore": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "compaction": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "title": {
-      "model": "openai/gpt-6.1-sol-fast"
-    },
-    "summary": {
-      "model": "openai/gpt-6.1-sol-fast"
-    }
   }
 }

@@ -21,7 +21,7 @@ const approved: Record<string, string> = {
 };
 const approvedRoot: Record<string, string> = {
   'tsconfig.base.json': '9ca0089519497c4b78ab5296aa79849fea1112ab816ae13783c4657fcf0e13a6',
-  'package.json': 'dbbf7f474dbbaedc480dcbf2b42f7b4be73cfa9edf164bbc1fe4830c96081053',
+  'package.json': '23aae4758f346ab3e0ed6ed802a0fda2de3dbebe4e474ac8246f4281d470c9a2',
 };
 
 async function filesIn(directory: string): Promise<string[]> {
