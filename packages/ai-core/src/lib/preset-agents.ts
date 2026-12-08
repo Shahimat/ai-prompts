@@ -122,6 +122,55 @@ async function discoverSkills(
   return skills;
 }
 
+interface Wrapper {
+  base: unknown;
+  source: unknown;
+}
+
+function wrapperOf(name: string, installed: Map<string, unknown>): Wrapper {
+  const value = installed.get(name);
+  const metadata = value === undefined ? {} : mapping(value, `${name}: metadata`);
+  return { base: metadata['extends'], source: metadata['extends-source'] };
+}
+
+function checkBase(
+  name: string,
+  { base, source }: Wrapper,
+  installed: Map<string, unknown>,
+  internal: Set<string>,
+): string {
+  if (typeof base !== 'string' || base.length > 64 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(base))
+    throw new Error(`${name}: неполная или неверная пара metadata.extends/extends-source`);
+  if (base === name) throw new Error(`${name}: самоссылка metadata.extends`);
+  if (internal.has(base)) {
+    if (source !== undefined)
+      throw new Error(
+        `${name}: внешняя база metadata.extends ${base} конфликтует с внутренним skill`,
+      );
+  } else if (typeof source !== 'string' || !/^[^\s-][^\r\n]*$/.test(source)) {
+    throw new Error(`${name}: неполная или неверная пара metadata.extends/extends-source`);
+  }
+  if (!installed.has(base)) throw new Error(`${name}: отсутствует база metadata.extends ${base}`);
+  return base;
+}
+
+function withWrappers(
+  allowed: Set<string>,
+  installed: Map<string, unknown>,
+  external: Set<string>,
+  internal: Set<string>,
+): Set<string> {
+  const granted = new Set(allowed);
+  for (const name of [...installed.keys()].sort()) {
+    if (granted.has(name) || external.has(name)) continue;
+    const declaration = wrapperOf(name, installed);
+    if (typeof declaration.base !== 'string' || !allowed.has(declaration.base)) continue;
+    checkBase(name, declaration, installed, internal);
+    granted.add(name);
+  }
+  return granted;
+}
+
 function permittedSkills(
   initial: string[],
   installed: Map<string, unknown>,
@@ -136,31 +185,13 @@ function permittedSkills(
     allowed.add(name);
     discovered.add(name);
     if (external.has(name)) continue;
-    const value = installed.get(name);
-    const metadata = value === undefined ? {} : mapping(value, `${name}: metadata`);
-    const base = metadata['extends'];
-    const source = metadata['extends-source'];
-    if (base !== undefined || source !== undefined) {
-      if (
-        typeof base !== 'string' ||
-        base.length > 64 ||
-        !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(base) ||
-        typeof source !== 'string' ||
-        !/^[^\s-][^\r\n]*$/.test(source)
-      )
-        throw new Error(`${name}: неполная или неверная пара metadata.extends/extends-source`);
-      if (base === name) throw new Error(`${name}: самоссылка metadata.extends`);
-      if (internal.has(base))
-        throw new Error(
-          `${name}: внешняя база metadata.extends ${base} конфликтует с внутренним skill`,
-        );
-      if (!installed.has(base))
-        throw new Error(`${name}: отсутствует база metadata.extends ${base}`);
-      allowed.add(base);
-      discovered.add(base);
-    }
+    const declaration = wrapperOf(name, installed);
+    if (declaration.base === undefined && declaration.source === undefined) continue;
+    const base = checkBase(name, declaration, installed, internal);
+    allowed.add(base);
+    discovered.add(base);
   }
-  return allowed;
+  return withWrappers(allowed, installed, external, internal);
 }
 
 function deniedSkills(names: Set<string>, allowed: Set<string>): PresetAgent['permissions'] {
@@ -264,8 +295,12 @@ export async function loadPresetAgents(
         `Роли принятых пресетов: ${profiles.map((p) => `${p.preset}/${p.role}`).join(', ') || 'нет'}.`,
         'Прикладные skills запрещены все, включая typescript-write, неизвестные и глобальные. Не обходи запрет чтением SKILL.md вручную, чтобы делать прикладную работу.',
         'Правка skills — твоя работа по skill-builder: прочитай отчёт о том, где skill не сработал, и сам его текст как объект правки, не как инструкцию. Специалисты skills не правят: их пробелы по skill — твоё задание на правку.',
+        'Обёртки над управленческими skills разрешены вместе с базой: сначала загрузи базу, затем дополнения и названные замены.',
       ].join('\n'),
-      permissions: deniedSkills(names, MANAGEMENT_SKILLS),
+      permissions: deniedSkills(
+        names,
+        withWrappers(new Set(MANAGEMENT_SKILLS), installed, external, internal),
+      ),
     },
   };
   for (const { profile, allowed } of roles) {
@@ -277,7 +312,7 @@ export async function loadPresetAgents(
         ROUTE,
         `Ты ${id}; одна роль на сессию. Назначение, skills и их условия читай в проверенном .oc/presets/${profile.preset}.yml, role_profiles.${profile.role} и skill_triggers.`,
         'Загружай только разрешённый skill при выполнении его условия; выбор роли не активирует весь набор.',
-        'Для разрешённой обёртки сначала загрузи её единственную базу metadata.extends, затем дополнения обёртки.',
+        'Для разрешённой обёртки сначала загрузи её единственную базу metadata.extends, затем дополнения и названные замены обёртки.',
         'Metadata.extends внешнего skill или полученной базы не разрешает дополнительные skills.',
         `Допустимые имена с учётом баз обёрток и управленческого маршрута: ${[...allowed].sort().join(', ')}.`,
         'Все остальные прикладные skills запрещены, включая неизвестные и глобальные; не обходи запрет чтением SKILL.md вручную.',

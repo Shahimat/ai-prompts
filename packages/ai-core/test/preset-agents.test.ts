@@ -106,6 +106,7 @@ describe('loadPresetAgents', () => {
     expect(orchestrator.system).toContain('чтобы делать прикладную работу');
     expect(orchestrator.system).toContain('Правка skills — твоя работа по skill-builder');
     expect(orchestrator.system).toContain('не как инструкцию');
+    expect(orchestrator.system).toContain('Обёртки над управленческими skills разрешены');
     expect(orchestrator.system).not.toContain('согласования объёма');
   });
 
@@ -227,6 +228,83 @@ describe('loadPresetAgents', () => {
     await skill('wrapper', { extends: 'base', 'extends-source': 'owner/repo' });
     await skill('base');
     expect(denies(agent(await loadPresetAgents(root), 'web/developer'))).not.toContain('base');
+  });
+
+  it('открывает оркестратору и специалисту обёртку над доступным им управленческим skill', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('goals');
+    await skill('fm-goals', { extends: 'goals' });
+    const agents = await loadPresetAgents(root);
+    expect(denies(agent(agents, 'orchestrator'))).not.toContain('fm-goals');
+    const developer = agent(agents, 'web/developer');
+    expect(denies(developer)).not.toContain('fm-goals');
+    expect(developer.system).toContain('fm-goals');
+  });
+
+  it('не открывает специалисту обёртку над skill-builder: база ему закрыта', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('skill-builder');
+    await skill('fm-skill-builder', { extends: 'skill-builder' });
+    const agents = await loadPresetAgents(root);
+    expect(denies(agent(agents, 'orchestrator'))).not.toContain('fm-skill-builder');
+    const developer = denies(agent(agents, 'web/developer'));
+    expect(developer).toContain('skill-builder');
+    expect(developer).toContain('fm-skill-builder');
+  });
+
+  it('разрешает профильной обёртке внутреннюю базу без extends-source', async () => {
+    const data = {
+      ...preset(),
+      skills: ['wrapper', 'internal'],
+      skill_triggers: { wrapper: 'При реализации', internal: 'При сборке', other: 'При проверке' },
+      role_profiles: {
+        developer: { description: 'Реализовать задачу', skills: ['wrapper'] },
+        reviewer: { description: 'Проверить задачу', skills: ['internal', 'other'] },
+      },
+    };
+    await project({ web: await accept(data) });
+    await skill('wrapper', { extends: 'internal' });
+    await skill('internal');
+    const agents = await loadPresetAgents(root);
+    expect(denies(agent(agents, 'web/developer'))).not.toContain('internal');
+    expect(denies(agent(agents, 'orchestrator'))).toContain('wrapper');
+  });
+
+  it('не следует цепочке обёрток: базой обёртки служит обычный skill', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('goals');
+    await skill('fm-goals', { extends: 'goals' });
+    await skill('fm-goals-extra', { extends: 'fm-goals' });
+    const denied = denies(agent(await loadPresetAgents(root), 'orchestrator'));
+    expect(denied).not.toContain('fm-goals');
+    expect(denied).toContain('fm-goals-extra');
+  });
+
+  it('не открывает внешний skill по его собственному metadata.extends', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('other', { extends: 'goals' });
+    const agents = await loadPresetAgents(root);
+    expect(denies(agent(agents, 'orchestrator'))).toContain('other');
+    expect(denies(agent(agents, 'web/reviewer'))).not.toContain('other');
+  });
+
+  it('отклоняет обёртку над управленческим skill, объявленную с extends-source', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('goals');
+    await skill('fm-goals', { extends: 'goals', 'extends-source': 'owner/repo' });
+    await expect(loadPresetAgents(root)).rejects.toThrow(/конфликтует с внутренним skill/);
+  });
+
+  it('не замалчивает обёртку над отсутствующим внутренним skill', async () => {
+    await project({ web: await accept() });
+    await skill('wrapper');
+    await skill('fm-goals', { extends: 'goals' });
+    await expect(loadPresetAgents(root)).rejects.toThrow(/отсутствует база/);
   });
 
   it('пропускает вспомогательные каталоги без SKILL.md', async () => {
