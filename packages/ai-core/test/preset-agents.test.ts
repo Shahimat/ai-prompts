@@ -99,6 +99,10 @@ describe('loadPresetAgents', () => {
     expect(orchestrator.system).toContain('остаться оркестратором и делегировать');
     expect(orchestrator.system).toContain('принять именованную прикладную роль до конца сессии');
     expect(orchestrator.system).toContain('Без явного согласия пользователя не переходи');
+    expect(orchestrator.system).toContain('Разбор проблем в прикладной зоне');
+    expect(orchestrator.system).toContain('follow-up по sessionID');
+    expect(orchestrator.system).toContain('Сам причину не выясняй');
+    expect(orchestrator.system).toContain('«жду отчёт» без передачи результатом не является');
     expect(orchestrator.system).not.toContain('согласования объёма');
   });
 
