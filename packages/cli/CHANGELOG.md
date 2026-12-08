@@ -2,6 +2,13 @@
 
 Свежее сверху.
 
+## 0.1.8
+
+- `@shahimat/ai-core` 0.1.11: `ai changelog lint`, `ai check` и `ai refresh`
+  в проекте без `.oc3/` выполняются run-only и не создают каталог;
+  `ai opencode roles sync|check` учитывают проектные роли из `.oc/roles.yml`
+  и обёртки skills контракта v2.1.
+
 ## 0.1.7
 
 - `@shahimat/ai-core` 0.1.10: через установленный CLI доступны команды
