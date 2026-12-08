@@ -198,7 +198,7 @@ npm run index:build
 
 ## Проверки репозитория
 
-`npm run ci` выполняет format/build/models/typecheck/lint/packages/index;
+`npm run ci` выполняет format/build/typecheck/lint/packages/index;
 канон команд — `package.json`. Package tests, memory и expectations
 в этот CI не входят. Целевые Node tests repo-native скрипта моделей и
 нужные package tests запускаются отдельно по эффекту изменения.
@@ -218,8 +218,9 @@ reviewed bounded guards и registered changelog; arbitrary Vitest/CI не
 run-only с реальным exit; incomplete repeat требует нового run.
 Default tests/report/lint/CI не вызывают judge при miss, force не даёт это
 право. Legacy-needs-review/nonzero не исправляется ручным trusted upgrade.
-Полный [контракт верификации](design/incremental-verification.md) отделяет
-source/conformance evidence от actual full CI PASS; warm сохраняет build/hashing.
+Полный [контракт верификации](docs/entities/incremental-verification.yml)
+отделяет source/conformance evidence от actual full CI PASS; warm сохраняет
+build/hashing. Релиз пакетов — [manual](docs/manuals/package-release.md).
 
 ## Pull request
 

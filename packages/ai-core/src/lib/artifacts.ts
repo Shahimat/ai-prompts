@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, realpathSync } from 'node:fs';
+import { lstatSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { isRecord } from '#shared/guards';
+import { errorCode, isRecord } from '#shared/guards';
+import { OC3_DIR } from '#shared/layout';
 
 export const ARTIFACT_ROOTS = Object.freeze({
   run: '.oc3/reports',
@@ -117,6 +118,15 @@ export function artifactRelative(identity: ArtifactIdentity): string {
     throw new Error('ARTIFACT_ID_INVALID');
   const base = `${artifactRoot(identity.kind)}/${artifactKey(identity.key)}`;
   return identity.name === undefined ? base : `${base}/${normalizedProjectPath(identity.name)}`;
+}
+export function artifactNamespacePresent(root: string): boolean {
+  if (typeof root !== 'string' || root.trim() === '') throw new Error('ARTIFACT_SCOPE_MISMATCH');
+  try {
+    return statSync(path.join(path.resolve(root), OC3_DIR)).isDirectory();
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') return false;
+    throw error;
+  }
 }
 export function confinedProjectPath(root: string, relative: string): string {
   if (typeof root !== 'string' || root.trim() === '') throw new Error('ARTIFACT_SCOPE_MISMATCH');

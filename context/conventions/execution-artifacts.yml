@@ -9,4 +9,5 @@ rule: |
   не канонический факт, pending не verified. Не очищай inbox вручную и
   не повышай его записи в truth по факту доставки.
   Открытое проектное знание ведётся в context/ и docs/, без бандлов как
-  обязательного маршрута. Продуктовый контракт артефактов — design/knowledge-inbox.md.
+  обязательного маршрута. Продуктовый контракт артефактов и knowledge inbox —
+  entity `execution-artifacts` (docs/entities/execution-artifacts.yml).

@@ -109,6 +109,40 @@ describe('ai changelog lint', () => {
     await put('.oc3/ai-core.yml', 'checks:\n  changelog:\n    tags: [infra]\n');
     expect(await main(['changelog', 'lint', '--root', root], NOW)).toBe(0);
   });
+
+  it('без .oc3 в проекте — run-only и ни одной записи', async () => {
+    const out: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
+      out.push(parts.join(' '));
+    });
+    await put('.oc/project.yml', 'name: demo\n');
+    await put('CHANGELOG.md', GOOD);
+    expect(await main(['changelog', 'lint', '--root', root], NOW)).toBe(0);
+    expect(out).toContain('proof changelog lint: run-only (no .oc3/ in project)');
+    expect(existsSync(path.join(root, '.oc3'))).toBe(false);
+  });
+
+  it('с .oc3 наследованный run и политика force проверяются как прежде', async () => {
+    await put('CHANGELOG.md', GOOD);
+    await mkdir(path.join(root, '.oc3'));
+    const proof = await beginProofRun(root, {
+      owner: 'synthetic',
+      scope: ['*'],
+      force: false,
+      allowJudge: false,
+    });
+    const previous = process.env[PROOF_TRANSPORT];
+    try {
+      process.env[PROOF_TRANSPORT] = JSON.stringify(proof);
+      await expect(main(['changelog', 'lint', '--root', root, '--force'], NOW)).rejects.toThrow(
+        'PROOF_POLICY_MISMATCH',
+      );
+      expect(await main(['changelog', 'lint', '--root', root], NOW)).toBe(0);
+    } finally {
+      if (previous === undefined) delete process.env[PROOF_TRANSPORT];
+      else process.env[PROOF_TRANSPORT] = previous;
+    }
+  });
 });
 
 describe('ai check', () => {
@@ -135,6 +169,7 @@ describe('ai check', () => {
   it('2 — нет ai-core.yml', async () => {
     expect(await run(['check', '--root', root])).toBe(2);
     expect(stderr[0]).toMatch(/harness в проекте не настроен/);
+    expect(existsSync(path.join(root, '.oc3'))).toBe(false);
   });
 
   it('0 — ни одной проверки не включено', async () => {

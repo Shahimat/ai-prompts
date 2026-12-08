@@ -40,7 +40,7 @@ Native context использует общий core `ensureMemory` перед и
 missing/stale и заменяет изменившийся start. Ошибка validation/budget/lease
 не считается успешной загрузкой. Canonical seal не расширяется:
 агент идёт по реальным проекциям и страницам внутри `.oc3/bundles/`.
-Формат и границы — [бандлы памяти](../../design/memory-bundles.md).
+Формат и границы — [бандлы памяти](../../docs/entities/memory-bundles.yml).
 
 ## Границы сессии
 
@@ -73,7 +73,7 @@ npx oc3 expect report goals/a.expect.ts
 не поддержаны. Force обходит baseline, не freshness/permissions; legacy или
 неполное coverage остаётся needs-review/nonzero. Historical sidecar/80% не
 заменяют current acceptance proof цели. Матрица и typed `.oc3` locators —
-[инкрементальная верификация](../../design/incremental-verification.md).
+[инкрементальная верификация](../../docs/entities/incremental-verification.yml).
 
 Смена модели правит `model` в `.agents/agents/<role>.md` и синхронно в
 производной `.opencode/agents/<role>.md`, а также пишет override в

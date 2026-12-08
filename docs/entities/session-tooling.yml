@@ -8,10 +8,41 @@ features_disabled: []
 manuals: []
 behaviors: []
 sources:
-  packages: design/packages.md
-  models: design/project-models.md
-  execution: design/knowledge-inbox.md
+  packages: docs/entities/packages.yml
+  models: context/conventions/project-models.yml
+  execution: docs/entities/execution-artifacts.yml
 historical_observations:
+  - date: 2026-10-13
+    observation: >-
+      Опорные факты об инструментах по документации на дату проверки, свежесть на
+      текущих версиях не проверялась. Codex читает AGENTS.md от git-root до cwd, по
+      одному файлу на каталог, суммарно не больше 32 KiB; OpenCode читает AGENTS.md
+      нативно. Общий путь .agents/skills/ читают OpenCode, Codex, Copilot, Cursor и
+      Gemini CLI. Общего формата субагентов нет: OpenCode — .opencode/agents/*.md,
+      Codex — .codex/agents/*.toml, Copilot — .github/agents/*.agent.md. Блокировка
+      hook — exit code 2 или permissionDecision "deny"; кроссплатформенный запуск —
+      exec-форма без shell. Вопросы с выбором — 2–4 варианта, до 4 вопросов за раз;
+      request_user_input у Codex есть не во всех режимах, multi-select не подтверждён.
+      Worktrees у Codex — в приложении ($CODEX_HOME/worktrees), в CLI встроенных нет.
+      Следствия для продукта — нейтральные канонические пути (AGENTS.md,
+      .agents/skills/), файлы под конкретный инструмент генерирует harness, копии
+      вместо symlink (ненадёжны на Windows), маленький AGENTS.md.
+    evidence: >-
+      Спецификация v3 от 2026-10-13 (удалена 2026-12-08, история в git); лимит 32 KiB
+      и маршруты повторены в prompts/productivity/agent-operational-contract-v3.md.
+  - date: 2026-10-28
+    observation: >-
+      Спайк headless-прогона с MCP-каналом на CLI прошлого хоста, на текущей версии
+      не проверялось. Прогон работает под входом по подписке, без API-ключа. При
+      пустых sources настроек и строгом MCP-конфиге глобальные инструкции
+      пользователя в прогон не попадают. Клиент не проверяет аргументы по
+      inputSchema — значение вне enum доходит до сервера. Ответ isError
+      возвращается модели, она исправляет и повторяет вызов. Вызов инструмента
+      ждал ответа человека 190 секунд без таймаута. Allowlist инструментов принимает
+      несколько значений и съедает позиционный промпт сразу после него.
+    evidence: >-
+      Запись спайка от 2026-10-28 (удалена 2026-12-08, история в git); устройство
+      канала без причин — packages/ai-core/src/lib/mcp.ts и README ai-core.
   - date: 2026-11-03
     observation: Глобальная @shahimat/oc3 0.1.1 отставала от исходников и отклоняла glm-5.3-flash старым гейтом платного семейства.
     evidence: npm ls -g @shahimat/oc3 и отказ oc3 models_set; строка гейта отсутствовала в репозиторных packages/ai-core/src/commands/models и packages/oc3/src.

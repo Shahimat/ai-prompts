@@ -1,0 +1,65 @@
+id: memory-bundles
+kind: entity
+namespace: contract
+version: packages/ai-core/package.json
+summary: Бандлы памяти контракта v3 — полные типизированные проекции фактов с ограниченными страницами
+sources:
+  graph: packages/ai-core/src/lib/memory-graph.ts
+  memory: packages/ai-core/src/lib/memory.ts
+  commands: packages/cli/README.md#скрипты
+features_enabled: []
+features_disabled: []
+manuals: []
+behaviors: []
+scope: |
+  Канон остаётся в плоской `.oc3/` (`project.yml`, `data/`, `manuals/`,
+  `conventions/` и другие объявленные слои); допустимая форма — действующая
+  JSON Schema. `checkMemory`/AJV выполняются до materialization: renderer не
+  ослабляет схемы и не подменяет validation приведением типов; schema-valid
+  вложенные entities/behavior, включая BDD, не уплощаются.
+  Проекция — рекурсивная типизированная проза, не raw YAML/JSON: объекты
+  обходятся по отсортированным фактическим ключам, списки — в исходном
+  порядке, поэтому `$ref`, composition и union-поля не теряются. Числа,
+  строки, boolean и null различаются; отсутствие поля не равно явным `null`,
+  `false`, нулю, пустой строке, списку или объекту. У каждого значения payload
+  есть ordinal identity, родитель и индекс в списке; ключи и строки —
+  последовательные фрагменты с позициями; Unicode, пробелы и переводы строк
+  сохраняются, большие строки делятся по Unicode boundaries, а не обрезаются.
+  Компактная inline-проза кольца 0 сохраняет те же типы и вложенность
+  отступами, без склейки ключей через точку.
+  Раскладка `.oc3/bundles/`: `index.md` — старт с inline weight 0 и веером;
+  `<node-sha12>/index.md` — каталог logical node и его `page-NNNNNN.md`;
+  `files/<source-rel-sha256>/index.md`, `page-NNNNNN.md` и `part-NNNNNN.md` —
+  полная проекция источника; `pending/index.md` — runtime-проекция, не канон.
+  `source-rel-sha256` — хеш относительного пути источника: shared facts имеют
+  одну проекцию даже в нескольких namespace. Все ссылки разрешаются
+  относительно содержащего файла и ведут внутрь `bundles/`; за полным текстом
+  не нужно открывать sealed canonical. Каталоги проекций файлов — не logical
+  nodes и не принимаются как memory markers ролей; tree validator допускает
+  именно generated layout.
+  Бюджеты задаёт manifest (`DEFAULT_BUDGETS`): start отдельно, node — для
+  каталогов, страниц и частей, summary — для коротких пояснений. Packing
+  резервирует заголовок и ссылку продолжения; summary ограничивается отдельно
+  от полного payload. Невместимый обязательный frame или переполненный start
+  дают адресный отказ до записи новой сборки. Генератор не меняет canonical,
+  schema, budgets, namespace и weights; weight 0 остаётся inline; пагинация
+  не служит скрытым повышением cap или reweight. Seal прежний: non-librarian
+  роли читают бандлы, а не запечатанный канон.
+  `MemoryGraph.files` — единый expected file-set для build/check/ensure. Check
+  заново валидирует входы и материализует ожидаемые bytes всех файлов;
+  отсутствие, tamper, stale payload даже при неизменном summary, лишние owned
+  outputs и отсутствие pending index означают FAIL; `memory check` ничего не
+  чинит.
+  Build детерминирован и идемпотентен: после validation и cap-check запись
+  идёт под runtime lease `memory-build` — сначала payload/pages, затем
+  pending view и start, затем prune стухших owned файлов и пустых каталогов;
+  pending subtree не удаляется. Это защищённая последовательность, а не
+  обещание atomic rename или rollback при произвольном I/O-сбое.
+  Общий `ensureMemory` валидирует память, строит отсутствующий или устаревший
+  file-set и повторно проверяет результат перед role/native injection;
+  одновременные ensure объединяются, занятый внешний lease — явный отказ. Role
+  ensure выполняется до spawn, неизвестные markers отклоняются с актуальными
+  logical IDs; неуспешная загрузка не считается success-seen и не выдаёт
+  старую память за свежую.
+  Скрипты CHECK / REFRESH / DOCS_VERIFY и пропуск шагов памяти в проектах без
+  установленной canonical memory — README `cli`, раздел «Скрипты».

@@ -64,16 +64,18 @@ Node ≥24; `npm ci`, затем `npm run build`. Итоговая провер�
 Модель для задачи выбирают глобальной настройкой или явно в сессии,
 а не проектным конфигом.
 
-Правило — [project-models](context/conventions/project-models.yml);
-проверка эффективной модели агента и границы продуктового resolver —
-[проектные модели](design/project-models.md). Это локальная настройка,
-не смена дефолтов потребителей: shared `agents/` не меняются.
+Правило — [project-models](context/conventions/project-models.yml); там же —
+способ проверить эффективную модель агента и границы продуктового resolver.
+Это локальная настройка, не смена дефолтов потребителей: shared `agents/` не
+меняются.
 
-## Продуктовые дизайны v3
+## Устройство продукта v3
 
-[Knowledge inbox и гейты](design/knowledge-inbox.md) и
-[бандлы памяти](design/memory-bundles.md) описывают поставляемый продукт v3,
-а не обязательный процесс этого checkout. Runtime inbox, semantic verdicts
+Поставляемый продукт v3, а не обязательный процесс этого checkout:
+[execution artifacts и knowledge inbox](docs/entities/execution-artifacts.yml),
+[бандлы памяти](docs/entities/memory-bundles.yml),
+[инкрементальная верификация](docs/entities/incremental-verification.yml),
+[пакеты](docs/entities/packages.yml). Runtime inbox, semantic verdicts
 и proofs в `.oc3/` — execution evidence, не параллельная очередь или
 открытое проектное знание; pending не означает verified.
 
@@ -108,9 +110,6 @@ presets/            — пресеты по версии контракта: ski
 expectations/       — ожидания к промптам в форме автотестов: заголовок it —
                      ожидание человека, тело — проверка; npm run expect.
 
-design/             — спецификации будущих версий промптов (не промпты,
-                      в индекс не попадают).
-
 context/            — открытый контекст, атомарные conventions и YAML-очередь.
 docs/               — собственные сущности и сведения; manuals только
                       для настоящих ручных процедур.
@@ -121,7 +120,8 @@ packages/           — пакеты (TS, npm workspaces, Node ≥ 24):
                      этого репо, проверки, генерация), механизм ожиданий
                      и роли;
                      @shahimat/harness — автоматы поверх ai-core:
-                     docs-delta, source-sync, plan-review.
+                     docs-delta, source-sync, plan-review;
+                     @shahimat/oc3 — плагин guards и установщик v3.
 ```
 
 Подробнее — `patterns/README.md`, `prompts/modules/README.md`,

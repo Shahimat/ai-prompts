@@ -45,7 +45,8 @@ Mutation — `memory build`, `adapters sync`, `opencode roles sync`, `delta clos
   `ai check` включена по умолчанию.
 - `ai changelog lint` — `CHANGELOG.md`: строка
   `- YYYY-MM-DD · [tag] суть · почему` до 120 символов, тег из списка,
-  порядок дат.
+  порядок дат. Без `.oc3/` в проекте — run-only: проверяет и ничего
+  не записывает.
 - `ai context check` — проверка слоёв документации (entities, behavior,
   manuals, conventions, слои модулей): `id`, namespace, `summary`
   без записи.
@@ -58,7 +59,7 @@ Mutation — `memory build`, `adapters sync`, `opencode roles sync`, `delta clos
   Unicode и пустые значения сохраняются; schema validation и seal не
   ослабляются. Check отвергает missing/tamper/stale, не пересобирая память.
   Формат, freshness и ограничения —
-  [бандлы памяти](../../design/memory-bundles.md).
+  [бандлы памяти](../../docs/entities/memory-bundles.yml).
 - `ai adapters sync` — файлы под Codex и OpenCode из `AGENTS.md` и
   `.agents/`: субагенты `.opencode/agents/*.md` (при `codex` —
   `.codex/agents/*.toml`) и выключенная memory агента
@@ -94,7 +95,7 @@ Mutation — `memory build`, `adapters sync`, `opencode roles sync`, `delta clos
   entry-key — SHA-256 нормализованного project-relative entry.
   Legacy reasons/quotes/history сохраняются как unverified/needs-review,
   query не переписывает versioned store. Proof/force/run/apply и ограничения —
-  [инкрементальная верификация](../../design/incremental-verification.md).
+  [инкрементальная верификация](../../docs/entities/incremental-verification.yml).
   Помощники для
   проверок — `@shahimat/harness/expect` (нужен vitest в проекте):
   `crit` / `warn` / `note` / `budget`, `describe`, `expectAtMost` (info
@@ -158,7 +159,7 @@ Mutation — `memory build`, `adapters sync`, `opencode roles sync`, `delta clos
 Он использует только default capture: caller не задаёт completeness/context,
 нет env/CLI trust switch. Immutable v2 bindings, current revalidation
 до/после producer и перед atomic apply, explicit coverage и границы полномочий —
-[контракт consumer](../../design/incremental-verification.md#consumer-подготовленного-плана).
+[контракт consumer](../../docs/entities/incremental-verification.yml).
 Этот API не аттестует реального producer: incomplete context блокирует dispatch.
 
 ## План в форме ожиданий
@@ -320,7 +321,7 @@ npm test -w @shahimat/ai-core
 тесты. Cross-run reuse ограничен reviewed bounded guards contract;
 остальная область исполняется run-only с реальным exit и полным selected
 scope. Incomplete repeat требует нового run, без второго launch.
-[Контракт reuse/force](../../design/incremental-verification.md) не отменяет
+[Контракт reuse/force](../../docs/entities/incremental-verification.yml) не отменяет
 pretest preparation. Source resolution сохраняется;
 `helper-leaves` и `artifacts` также проверяют compiled runtime и публичный JS.
 Build и процессы, читающие общий `dist`, запускаются последовательно,
@@ -354,7 +355,7 @@ controlled fakes допустимы, но не доказывают production s
 Проверка distribution без `src` использует обычные public exports/compiled CLI,
 без dev `source` condition; successful collection с semantic needs-review
 отличается от module-resolution failure. Границы evidence —
-[релиз пакетов](../../design/packages.md#релиз).
+[релиз пакетов](../../docs/manuals/package-release.md).
 
 ## Лицензия
 

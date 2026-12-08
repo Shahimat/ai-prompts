@@ -62,6 +62,7 @@ beforeEach(async () => {
       scripts: {
         check: 'node --conditions=source driver.mjs',
         instrumented: 'node --conditions=source --import ./loader.mjs driver.mjs --loader-mutation',
+        namespace: 'node --conditions=source driver-namespace.mjs',
       },
     }),
   );
@@ -111,6 +112,22 @@ if(process.argv.includes('--unknown')){await runRegisteredCommand(['unknown'],ar
 console.log('child/agent launches='+launches+' allowJudge='+run.allowJudge);
 console.log('registered executions='+checkerCalls);
 if(launches!==0) throw new Error('unexpected launch');
+process.exitCode=code;`,
+  );
+  await writeFile(
+    path.join(root, 'driver-namespace.mjs'),
+    `import {existsSync} from 'node:fs';
+import {mkdir} from 'node:fs/promises';
+import {runChangelog} from './packages/ai-core/src/commands/changelog/index.ts';
+import {runRegisteredCommand} from './packages/ai-core/src/lib/proof/adapter.ts';
+const args={root:process.cwd(),now:new Date('2026-01-01')};
+let calls=0;
+const checker=()=>{calls++;return runChangelog('lint',args)};
+let code=await runRegisteredCommand(['changelog','lint'],args,checker);
+console.log('no-namespace: .oc3 exists='+existsSync('.oc3')+' executions='+calls);
+await mkdir('.oc3');
+code=Math.max(code,await runRegisteredCommand(['changelog','lint'],args,checker));
+console.log('with-namespace: executions='+calls);
 process.exitCode=code;`,
   );
 });
@@ -204,6 +221,15 @@ it('unknown command remains explicitly run-only and never calls a provider', () 
   expect(result.stdout).toContain('unknown executions=1');
   expect(result.stdout).toContain('child/agent launches=0 allowJudge=false');
 });
+
+it('registered command starts a proof run only where the .oc3 namespace already exists', () => {
+  const result = npmScript('namespace');
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('proof changelog lint: run-only (no .oc3/ in project)');
+  expect(result.stdout).toContain('no-namespace: .oc3 exists=false executions=1');
+  expect(result.stdout).toContain('proof changelog lint: executed pass');
+  expect(result.stdout).toContain('with-namespace: executions=2');
+}, 30000);
 
 it('loaded checker generation cannot certify new disk bytes in a long-lived registered process', async () => {
   const result = npm('--generation-mutation');

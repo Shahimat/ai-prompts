@@ -88,7 +88,7 @@ for (const pkg of packages.filter((p) => p.publishable)) {
     if (latest === '') throw new Error('нет dist-tag latest');
     if (compare(pkg.version, latest) > 0)
       warns.push(
-        `⚠ требуется публикация ${pkg.name}@${pkg.version} (npm: ${latest}) — процедура: design/packages.md → «Релиз»`,
+        `⚠ требуется публикация ${pkg.name}@${pkg.version} (npm: ${latest}) — процедура: docs/manuals/package-release.md`,
       );
     else if (compare(pkg.version, latest) < 0)
       crits.push(`${pkg.name}: в npm ${latest} новее локальной ${pkg.version} — релиз без коммита`);

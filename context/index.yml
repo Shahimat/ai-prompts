@@ -9,18 +9,36 @@ contract:
   entities:
     - id: contract-v3-pilot
       path: docs/entities/contract-v3-pilot.yml
-      summary: Продуктовый v3 и исторические границы пилота, не локальный процесс
+      summary: Продуктовый v3 оператор-центричной редакции — роли, runner и границы пилота
     - id: session-tooling
       path: docs/entities/session-tooling.yml
       summary: Исторические tooling-наблюдения и границы execution evidence
     - id: contract-v2-1
       path: docs/entities/contract-v2-1.yml
       summary: Поставляемый контракт v2.1 — .oc, skills и структуры данных, не локальный режим
+    - id: packages
+      path: docs/entities/packages.yml
+      summary: Пакеты @shahimat — слои, зависимости, runtime и расширения проекта
+    - id: incremental-verification
+      path: docs/entities/incremental-verification.yml
+      summary: Proof runner и expectation consumers — reuse, run-only и полномочия команд
+    - id: execution-artifacts
+      path: docs/entities/execution-artifacts.yml
+      summary: Общий resolver артефактов в .oc3, retention, knowledge inbox и миграция
+    - id: memory-bundles
+      path: docs/entities/memory-bundles.yml
+      summary: Формат бандлов памяти v3 — проекции, раскладка, бюджеты, freshness
   behaviors:
     - id: ai-data-check
       path: docs/behavior/ai-data-check.yml
       summary: Команда ai data check сверяет структуры данных v2.1 по схемам и индексам
-  manuals: []
+    - id: cli-proof-run-namespace
+      path: docs/behavior/cli-proof-run-namespace.yml
+      summary: CLI начинает proof run только в проекте, где каталог .oc3 уже есть
+  manuals:
+    - id: package-release
+      path: docs/manuals/package-release.md
+      summary: Релиз пакетов @shahimat — версии, пины, публикации, проверка
   conventions:
     - key: project-knowledge
       path: context/conventions/project-knowledge.yml
@@ -75,18 +93,6 @@ contract:
       summary: Отдельный поставляемый продукт v3, не локальный контракт
     - path: prompts/productivity/agent-operational-contract-v2-1.md
       summary: Поставляемый контракт v2.1 — .oc, skills, структуры данных; не локальный контракт
-    - path: design/packages.md
-      summary: Архитектурные слои и релизный каскад пакетов
-    - path: design/project-models.md
-      summary: Проект без проектных моделей и исторический manifest-mode
-    - path: design/knowledge-inbox.md
-      summary: Продуктовые inbox, гейты, execution artifacts и historical aliases
-    - path: design/memory-bundles.md
-      summary: Продуктовые бандлы, не обязательный локальный маршрут
-    - path: design/operator-centric-v3.md
-      summary: Дизайн продуктового оператора и ролей v3
-    - path: design/incremental-verification.md
-      summary: Продуктовый proof baseline и границы verification evidence
     - path: CHANGELOG.md
       summary: Когда и почему крупных решений; не текущее состояние
 skills:

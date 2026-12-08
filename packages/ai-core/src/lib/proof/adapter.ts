@@ -2,10 +2,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { lstat, readFile, readdir } from 'node:fs/promises';
+import { artifactNamespacePresent } from '#lib/artifacts';
 import { digestOf } from '#lib/local-store';
 import { CONFIG_PATH, DEFAULT_CHANGELOG, loadConfig } from '#shared/config';
 import { ensureProof } from '#lib/proof/runner';
 import { beginOrJoinProofRun, joinProofRun, PROOF_TRANSPORT } from '#lib/proof/transport';
+import { OC3_DIR } from '#shared/layout';
 import type { CommandArgs } from '#shared/args';
 import type { ProofRun } from '#lib/proof/model';
 
@@ -87,6 +89,14 @@ export async function runRegisteredCommand(
   args: CommandArgs,
   execute: () => Promise<number>,
 ): Promise<number> {
+  if (
+    args.proofRun === undefined &&
+    process.env[PROOF_TRANSPORT] === undefined &&
+    !artifactNamespacePresent(args.root)
+  ) {
+    console.log(`proof ${command.join(' ')}: run-only (no ${OC3_DIR}/ in project)`);
+    return execute();
+  }
   const run = await commandProofRun(args);
   const id = `command:${command.join(':')}`;
   if (command.join(' ') === 'changelog lint') {

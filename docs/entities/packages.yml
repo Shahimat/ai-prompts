@@ -1,0 +1,47 @@
+id: packages
+kind: entity
+namespace: contract
+version: packages/*/package.json
+summary: Пакеты @shahimat — слои, направление зависимостей, runtime, расширения проекта и релиз
+sources:
+  cli: packages/cli/README.md
+  core: packages/ai-core/README.md
+  harness: packages/harness/README.md
+  oc3: packages/oc3/README.md
+  tree: packages/cli/src/tree.ts
+  extensions: packages/cli/src/extensions.ts
+features_enabled: []
+features_disabled: []
+manuals: [package-release]
+behaviors: []
+scope: |
+  Поставляемые пакеты и направление зависимостей — только вниз:
+  `@shahimat/cli` — точка входа: бинарь `ai`, скрипты, загрузка harness и
+  расширений проекта; `@shahimat/ai-core` — ядро: shared → lib (ожидания,
+  роли, протокол, дерево команд) → commands, команды атомарны и друг друга
+  не вызывают, бинаря нет; `@shahimat/harness` — автоматы поверх ai-core,
+  ставится только модулем harness; `@shahimat/oc3` — guards-плагин и
+  установщик v3, зависит от ai-core. `cli` зависит от `ai-core` статически
+  и от `harness` динамически, если тот установлен; `harness` зависит от
+  `ai-core`; `ai-core` не знает ни `cli`, ни `harness`.
+  Скриптам и ролям нужна команда самого CLI, поэтому прямого импорта нет:
+  при старте `ai` задаёт в `ai-core` `runtime` — исполнитель скриптов и
+  свою команду; без `cli` (`runtime` не задан) — ошибка «запусти через ai».
+  Ядро контракта v3 ставят `cli` и `ai-core`: проекту нужны Node ≥ 24 и
+  `package.json`, пакеты — в `devDependencies` с точными версиями, версии
+  живут только в `package.json`, конфиг — `.oc3/ai-core.yml`. Модуль harness
+  только добавляет `@shahimat/harness`: проверки, адаптеры, индекс и hook
+  `docs-guard` остаются ядром.
+  Расширения проекта — нейтральный каталог `.agents/` рядом со skills.
+  Обнаружение, имена и модель слоёв («своя команда атомарна, скрипт — только
+  последовательность команд, автомат — состояния поверх них») — README
+  `cli`; совпадение имени со встроенной командой, скриптом или автоматом —
+  ошибка, а не тихая подмена. Свои автоматы требуют модуля harness;
+  пользовательские плагины `~/.config/harness/harnesses/<name>/` —
+  расширение уровня машины, `.agents/harnesses/` — уровня проекта.
+  Guards документации — плагин `@shahimat/oc3`: правка документации и
+  генерируемых файлов основной сессией — отказ с подсказкой передать
+  намерения `ai docs-delta`. Конфиг ролей из `OPENCODE_CONFIG_CONTENT` —
+  launcher inputs, не доказательство отсутствия унаследованных plugins,
+  instructions и tools в effective context; реальный producer остаётся
+  incomplete.

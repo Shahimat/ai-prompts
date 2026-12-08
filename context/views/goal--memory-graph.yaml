@@ -5,8 +5,8 @@ why: Сохранить непринятую продуктовую эпичес
 description: |
   Источник — memory-graph.expect.ts, results пуст. Это backlog проверки
   продукта v3; старые path-литералы .oc3/doc/ не текущий канон ai-prompts.
-  Направление уже эволюционировало в design/memory-bundles.md и
-  design/knowledge-inbox.md; перед тикетом сверить source reality и не
+  Направление уже эволюционировало — docs/entities/memory-bundles.yml и
+  docs/entities/execution-artifacts.yml; перед тикетом сверить source reality и не
   откатывать новую раскладку к старой. Закрытые memory-hardening не повторять.
   Принципы исходной цели: type-first факты отдельно от генерируемых узлов,
   manifest управляет namespace/кольцами/структурами/бюджетами, не содержимым

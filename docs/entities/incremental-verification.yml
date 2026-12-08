@@ -1,0 +1,94 @@
+id: incremental-verification
+kind: entity
+namespace: contract
+version: packages/ai-core/package.json
+summary: Proof runner и expectation consumers — что переиспользуется, что только run-only, и полномочия команд
+sources:
+  proof: packages/ai-core/src/lib/proof
+  expect: packages/ai-core/src/lib/expect
+  testing: packages/ai-core/README.md#тестирование-исходников
+  ci: scripts/verification.ts
+features_enabled: []
+features_disabled: []
+manuals: []
+behaviors: [cli-proof-run-namespace]
+scope: |
+  Общий proof runner — `packages/ai-core/src/lib/proof`: типизированные
+  объявления, resolver входов, runner, transport и зарегистрированные
+  адаптеры. `ProofDeclaration` описывает files/optionalFiles, implementation,
+  membership, config, допустимое окружение, полноту и cacheability;
+  манифест связывает фактические bytes/modes, наличие входов, checker/policy,
+  загруженную реализацию и совместимость runtime (Node, executable,
+  платформа, архитектура). Недостающие или неоднозначные зависимости,
+  неизвестное окружение и зависимость от секретов не дают reusable PASS;
+  секреты, raw env и хеши секретных значений входами не служат. Это не
+  обещание кэшировать любой Vitest, subprocess или полный CI.
+  Два независимых условия: `ProofInputs.cacheable` — cross-run baseline
+  разрешён только для runtime-bound при достаточной совместимости;
+  `ProofInputs.currentReusable` — входов и runtime достаточно для
+  переиспользования результата текущего run вне зависимости от baseline
+  policy. `generationValid` — checker files на диске совпадают с seal
+  загруженной реализации. Baseline хранит только совместимый успешный proof.
+  run-only с `complete: true` переиспользует достаточный current PASS/FAIL,
+  но не baseline; `complete: false` не получает fresh current reuse: первое
+  исполнение — наблюдение с реальным exit, повтор в том же run —
+  STALE/nonzero без второго запуска.
+  Один logical node исполняется не больше одного раза в generation run;
+  достаточные совпадающие current results и in-flight исполнения делятся
+  между вызывающими. Мутация входов делает run stale, скрытого retry нет.
+  `--force` обходит только baseline выбранной области, но не current result,
+  freshness, permissions и failures; fixtures/snapshots не удаляет и не
+  обновляет. Зарегистрированный checker захватывает seal загруженной
+  реализации: смена checker bytes, dependencies или membership на диске
+  требует fresh process, а не только нового run. Transport привязан к root:
+  одного env run ID для join мало, проверяются token/owner/root/scope/force/
+  allowJudge. Leaf proof не заменяет native gate receipt: preflight,
+  authority, owners, barriers, snapshot, freshness и acceptance остаются
+  обязательными.
+  CLI не создаёт неймспейс `.oc3`: зарегистрированная команда или скрипт
+  начинает run только если каталог `.oc3` уже есть в корне, иначе
+  исполняется run-only без записи. Команды `expect` и явные callers
+  `beginProofRun` / `beginOrJoinProofRun` начинают run сами.
+  Область reuse: scripted baseline — только зарегистрированный `changelog
+  lint`; ordinary baseline — только reviewed `bounded-guards.test.ts` с
+  одобренными test/helper/config/package/tsconfig входами и установленной
+  Vitest closure. При неизвестном loader/env, унаследованном `NODE_OPTIONS`,
+  неизученном source/config или недоступной attestation — фактическое
+  opaque исполнение всего выбранного scope через действующий Vitest config;
+  warm сохраняет preparation и hashing. Произвольные tests, configs и effects
+  cacheable не объявляются, raw Vitest не рекурсирует через npm adapter.
+  Criterion identity: парсер выделяет selected callback и замыкание
+  helpers/import/fixture/config/registration. Полнота ограничена явно, а не
+  выводится из хеша файла: записи и opaque вызовы закрывают область как
+  incomplete (A1, effects); dispatch/control выражения имеют отдельный
+  registration input (A2); параметры, fixtures, `this`/`super` и
+  динамические receivers не аттестуются сигнатурой (A3); factories и
+  неизвестная multiplicity дают incomplete group с фактическим count (A4).
+  Неразрешённые импорты, hooks, mutable state, декораторы и неизвестные
+  IO/env требуют консервативной scope с diagnostic.
+  Title-only coverage: входы title — intents/scope и policy
+  checker/schema/producer, без body и хешей реализации; инвалидируются
+  unary изменённого title, затронутые peer pairs и его implementation.
+  Delta содержит только misses/stale checks и необходимый peer context.
+  Prepare/apply: неизменяемые text snapshots и JSON bundle; конверты
+  plan/answer связывают root, entry, run, item, input и policy; prepare/apply
+  защищены entry lease, активным generation pointer и atomic merge;
+  stale/concurrent/foreign answers отвергаются. Checksums проверяют
+  corruption, но не являются подписью producer. Legacy verdicts без v2
+  bindings читаются как unverified/needs-review: report/lint не переписывают
+  versioned store и не фабрикуют trusted migration. Production `askRole` не
+  аттестует effective inherited context — producer остаётся incomplete даже
+  с `--run`.
+  Публичный consumer — `expectPlanConsumer(root, entryPath, now)` с `tasks`,
+  `produce(task, callback)` и `apply()`; `apply` доступен лишь после
+  принятия всех member tasks. Это гарантия consumer, не аттестация producer.
+  Полномочия: `--force` поддержан у `ai check|refresh`, `changelog lint`,
+  `operator verify`, `expect report|lint|judge` и `oc3 expect report`;
+  `--run` и `--apply` — только у `expect judge` и взаимоисключающие;
+  неподдерживаемые флаги — usage error (код 2), а не молчаливое
+  игнорирование. Default queries, tests и CI не запускают provider при miss;
+  force не даёт agent permission.
+  Отчёт различает executed / reused / needs-review / failed; pending
+  semantic coverage не обходится бюджетом crit/warn, scripted lint строг
+  независимо от бюджета report. Serve строит отчёт на каждый запрос:
+  needs-review или нет explicit pass marker — 503, ошибка рендера — 500.

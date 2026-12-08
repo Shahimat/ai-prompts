@@ -1,0 +1,23 @@
+id: cli-proof-run-namespace
+kind: behavior
+namespace: contract
+entities: [incremental-verification]
+title: CLI начинает proof run только в проекте, где каталог .oc3 уже есть
+scenarios:
+  - given: проект без каталога .oc3 и без наследованного proof run
+    when: выполняется ai changelog lint или скрипт ai check / ai refresh
+    then: >-
+      команда исполняется run-only с одной строкой «proof …: run-only (no .oc3/ in project)»,
+      код выхода прежний, каталог .oc3 не создаётся
+  - given: в корне проекта есть каталог .oc3, чекер лежит внутри корня
+    when: выполняется ai changelog lint
+    then: proof run начинается и записывается, повторный прогон переиспользует результат
+  - given: каталога .oc3 нет, но proof run передан по наследованию
+    when: выполняется ai changelog lint --force, а run начат без force
+    then: ошибка PROOF_POLICY_MISMATCH — политика наследованного run проверяется как прежде
+verified: true
+verified_at: 2026-12-08
+verified_note: >-
+  packages/cli/test/cli.test.ts (ai changelog lint и ai check без ai-core.yml) и
+  packages/ai-core/test/proof-adapter.test.ts (registered command starts a proof run only
+  where the .oc3 namespace already exists) — зелёные 2026-12-08.

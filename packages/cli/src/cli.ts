@@ -108,13 +108,13 @@ export async function cliMain(
       );
     if ((args.run === true || args.apply === true) && command.join(' ') !== 'expect judge')
       throw new UsageError('--run/--apply supported only for expect judge');
-    if (supported.includes(command.join(' ')) && command.join(' ') !== 'operator verify') {
+    const name = command.join(' ');
+    if (name === 'changelog lint')
+      return runRegisteredCommand(command, args, () =>
+        match.command.run({ ...args, params: match.params }),
+      );
+    if (match.command.kind === 'command' && supported.includes(name) && name !== 'operator verify')
       args.proofRun = await commandProofRun(args);
-      if (command.join(' ') === 'changelog lint')
-        return runRegisteredCommand(command, args, () =>
-          match.command.run({ ...args, params: match.params }),
-        );
-    }
     return match.command.run({ ...args, params: match.params });
   }
 

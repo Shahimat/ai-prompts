@@ -2,21 +2,70 @@ id: contract-v3-pilot
 kind: entity
 namespace: contract
 version: prompts/productivity/agent-operational-contract-v3.md
-summary: Продуктовый v3 и исторический пилот, не локальный режим работы ai-prompts
+summary: Продуктовый v3 оператор-центричной редакции — роли, runner и границы пилота, не локальный режим
 sources:
   contract: prompts/productivity/agent-operational-contract-v3.md
-  architecture: design/operator-centric-v3.md
-  bundles: design/memory-bundles.md
-  execution: design/knowledge-inbox.md
-  packages: design/packages.md
+  roles: agents/
+  role_skills: skills/
+  presets: presets/
+  packages: docs/entities/packages.yml
+  execution: docs/entities/execution-artifacts.yml
+  bundles: docs/entities/memory-bundles.yml
+  verification: docs/entities/incremental-verification.yml
+  runner: packages/ai-core/src/lib/role.ts
+  channel: packages/ai-core/src/lib/mcp.ts
 features_enabled: []
 features_disabled:
   - Обязательное локальное использование v3, его ролей, брифинга и бандлов
 manuals: []
 behaviors: []
+scope: |
+  Действующее устройство продукта — его канон: контракт, agents/, skills/ и
+  presets/; проверяемые правила — expectations/*.expect.ts, схемы —
+  expectations/schemas/. Здесь только решения и причины, которые канон не
+  проговаривает.
+  Редакция изменена in place 2026-11-01: ключ `agent-operational-contract-v3`
+  сохранён, редакция помечена `sync.contract.edition: operator-centric`. Центр
+  интерактивной работы — оператор, строгость — на краях (схемы, permissions,
+  скрипты, бюджеты, locks, expectations); FSM и внешний harness остаются
+  инструментами детерминированных headless-задач. Контракт описывает поведение
+  поверх OpenCode/Codex, а не новый runtime. Причина: FSM хорош для
+  повторяемых задач, а задачи разнородны — исследование, правка, ревью,
+  документация, ожидание события. Оператор — способ работы, а не вид проекта,
+  поэтому его протокол в ядре контракта, а не в пресете.
+  Плагин `@shahimat/oc3` активируется только по маркеру edition: проекты на
+  старом v3 без маркера не затрагиваются, их миграция — задача ответственного
+  за проект, не итерация контракта.
+  Runner ролей — CLI хоста (`opencode run`) под входом пользователя, а не SDK
+  хоста: `@shahimat/harness` — публичный пакет, а SDK по документации на
+  2026-10-28 требовал API-ключа и запрещал сторонним продуктам предлагать
+  вход сервиса без согласования с поставщиком. Это прочтение документации, а
+  не подтверждённый факт поставщика.
+  Причины устройства канала результата: схема инструмента объявляется без
+  `oneOf`/`anyOf`/`allOf` верхнего уровня — их не принимает API инструментов,
+  полную схему проверяет канал; клиент не сверяет аргументы с `inputSchema`,
+  значение вне `enum` доходит до сервера, поэтому проверка на стороне harness
+  обязательна; allowlist инструментов съедает позиционный промпт, поэтому
+  задание идёт на stdin.
+  Skill запускает не больше одной команды (`metadata.runs`), поэтому команда
+  docs-delta объявлена в `AGENTS.md` продукта, а не в skill `workflow`.
+  Diff judge валидируется не permissions рантайма (они path-level), а общим
+  AST-валидатором, одинаковым для OpenCode и Codex. Todo в OpenCode — плоский
+  список без вложенных зависимостей: для DAG нужен плагин-инструмент, его нет
+  в MVP. Marketplace и упаковка skills не делаются.
 historical_scope: |
-  Старый пилот был ориентирован на OpenCode; watcher и Codex-адаптер
-  оставались вне его проверенного среза. Это не свежая оценка продукта.
-  Исторические инструкции с context/, goals/, .ops/ и roles.models
-  не являются действующей процедурой установки. Установка потребителю —
-  по актуальному контракту и contract-setup/reference v3, только при выборе v3.
+  Замер, обосновавший операторскую модель (2026-10-29): контекст одной
+  интерактивной сессии первого потребителя вырос с 26,5k до 247k токенов за
+  150 запросов; делегирование стоит бриф 300–800 и итог 100–500 токенов
+  против 5–20k за ту же операцию в сессии — тяжёлая работа уходит ролям с
+  чистым контекстом, короткий вызов дешевле сделать на месте.
+  Пилот 2026-10-13 — 2026-11-05 (FSM-центричная редакция, роли и автомат
+  оператора, план итерации) — история в git. Watcher (пробуждение оператора по
+  таймеру/CI, `packages/watcher`, MCP-фасад, JSONL event log) отложен, для
+  пилота не требуется; Codex-адаптер — на паузе до пилота; оба — решения
+  пользователя от 2026-11-02. Плагин `@shahimat/oc3` и гейты-команды готовы.
+  Старый пилот был ориентирован на OpenCode; watcher и Codex-адаптер остаются
+  вне его проверенного среза — это не свежая оценка продукта.
+  Исторические инструкции с context/, goals/, .ops/ и roles.models не являются
+  действующей процедурой установки. Установка потребителю — по актуальному
+  контракту и contract-setup/reference v3, только при выборе v3.

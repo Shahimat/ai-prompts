@@ -1,0 +1,69 @@
+id: execution-artifacts
+kind: entity
+namespace: contract
+version: packages/ai-core/package.json
+summary: Execution artifacts и knowledge inbox продукта v3 — общий resolver внутри .oc3, retention и миграция
+sources:
+  resolver: packages/ai-core/src/lib/artifacts.ts
+  migration: packages/ai-core/src/lib/artifact-migration.ts
+  knowledge: packages/ai-core/src/lib/knowledge.ts
+  gates: packages/ai-core/src/lib/task-gates.ts
+  convention: context/conventions/execution-artifacts.yml
+features_enabled: []
+features_disabled: []
+manuals: []
+behaviors: []
+scope: |
+  Все first-party execution outputs продукта v3 назначает общий resolver
+  (`artifacts.ts`): `kind` из `ARTIFACT_ROOTS` задаёт root, key — ticket/session
+  или SHA-256 нормализованного entry, name — файл внутри. `ArtifactScope`
+  явно связывает root/worktree; `MachineArtifactScope` и `machineArtifactPath`
+  относят machine storage (например, `~/.config/harness`) отдельно. Project
+  source, docs, исходные `*.expect.ts` и обязательные provider
+  definitions/adapters — не execution outputs; runtime bridge внутри adapter
+  такого исключения не получает.
+  Identity, scope и namespace проверяются до classification и hash: пути
+  нормализуются, absolute/traversal и symlink ancestors отвергаются, путь вне
+  `.oc3/` — ошибка `ARTIFACT_NAMESPACE`. Пометки source/durable-evidence и
+  wildcard не разрешают внешний namespace. Это общий invariant
+  managed/native/manual writers, helper/sidecar/HTML, proposals/proofs,
+  packet gates и runtime guards, а не OS-shell sandbox.
+  Retention (`artifactRetention`): versioned — compact semantic store
+  `.oc3/verdicts/expect/`, goals и inbox `.oc3/inbox/`; local — остальные
+  roots из `ARTIFACT_ROOTS` (reports, research, verdicts/runs, locks, submit,
+  sessions, jobs, watches, baseline, operator), их ignore-строки —
+  `ARTIFACT_IGNORE_LINES`. Durable означает сохранность для retry/resume/audit,
+  не обязательный commit; blanket-ignore всей `.oc3/` нет. Ignore не отменяет
+  уже staged entries и не меняет пользовательский index.
+  `entry-key = SHA-256(normalizedProjectPath(entry))`: разные entry изолированы,
+  эквивалентные separators и «.» дают одну identity. Файловый `--html` принимает
+  относительный путь только внутри helper directory данного entry, `--html -`
+  выводит в stdout. `expectStateFile` оставляет intentional
+  `.oc3/goals/*.expect.json` рядом с goal source, остальным entry возвращает
+  `.oc3/verdicts/expect/<entry-key>/state.json`. Plan-review bridge —
+  `.oc3/sessions/plan-review/bridge.json`, события — в scoped session
+  directory.
+  Knowledge intake — не запись канона. Item `knowledge_delta` (subject/property/
+  value/kind/evidence; kind — observation, decision или candidate; схема —
+  `expectations/schemas/knowledge-delta.schema.json`) проходит проверки
+  размера, глубины и секретов до публикации; runtime назначает provenance,
+  snapshot и receipt, producer их не подменяет. Observation требует проверки,
+  decision не доказывает применение, candidate не создаёт поле схемы, rule
+  или verified. Receipt означает pending. Durable store —
+  `.oc3/inbox/knowledge/`: identity проекта, immutable submissions, frozen
+  batches и resolutions; связанные worktrees делят общий store с отдельными
+  scopes. Batch фиксирует exact IDs/hashes, scope и canonical base; один
+  librarian применяет обычную delta. Предложенные dispositions лежат вне
+  runtime store — `.oc3/reports/docs-proposals/<session>/dispositions.json`;
+  только успешный связанный apply → verify → review → close разрешает runtime
+  exact-ID resolution. Публичного ack-all нет.
+  Карта кода: `knowledge.ts` — intake/view/batch/resolution; `local-store.ts`
+  — topology/atomic storage/leases; `task-gates.ts` — packet/snapshot/check/
+  ready; команды — тонкие adapters над lib.
+  Миграция (`oc3 migrate`, `artifact-migration.ts`): lease, предварительная
+  проверка collisions, byte-preserving publication и manifest
+  `.oc3/reports/artifact-history/manifest.json` (old → new, bytes/hash,
+  root/worktree/HEAD/snapshot) до удаления старого output; изменённый source
+  или несовпадающий target — ошибка, не overwrite; повтор безопасен.
+  `historicalArtifactPath` даёт только read-only alias с проверкой scope/hash;
+  исторические bytes и ссылки не переписываются.

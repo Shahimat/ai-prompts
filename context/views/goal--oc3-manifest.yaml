@@ -4,7 +4,7 @@ status: planned
 why: Сохранить непринятые условия greenfield/migrate, не создавая локального memory-runtime.
 description: |
   Источник — oc3-manifest.expect.ts, results пуст. Сверить уже существующий
-  код и новые paths со спецификацией design/memory-bundles.md.
+  код и новые paths с устройством бандлов — docs/entities/memory-bundles.yml.
   init greenfield создаёт manifest всех фактов с namespace/data и
   дефолтными бюджетами, общий project/autonomy/common вес 0, прочее вес 2,
   NOTES с заголовком. migrate строит список перенесённых фактов, без

@@ -73,7 +73,7 @@ describe('[roles] процессы', () => {
     'правило 4 шаблона AGENTS.md: документацию пишет librarian по docs_request, без правки в основной сессии',
     () => Check.intentsToHarness(),
   );
-  crit('ai plan-review заморожен: дизайн объявляет статус «заморожен»', () =>
+  crit('ai plan-review заморожен: README пакета объявляет статус «заморожен»', () =>
     Check.planReviewFrozen(),
   );
 });
@@ -198,6 +198,6 @@ class Check {
   }
 
   static async planReviewFrozen(): Promise<void> {
-    expect(await readRepo('design/harness-plan-review.md')).toMatch(/^Статус: заморожен/m);
+    expect(await readRepo('packages/harness/README.md')).toMatch(/^Заморожен:/m);
   }
 }

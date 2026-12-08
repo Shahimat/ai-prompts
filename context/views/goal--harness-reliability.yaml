@@ -12,7 +12,7 @@ description: |
   ответа и fallback-парсинга. Готовность — целевые проверки и npm run ci.
   Тикет docs-delta-hang: недоступный шаг start/open быстро завершается с
   причиной/таймаутом, без зависших процессов; stale harness session снимается
-  штатно. Релизный каскад один на цель по design/packages.md, packages-check
+  штатно. Релизный каскад один на цель по docs/manuals/package-release.md, packages-check
   без crit; npm run ci. Безусловный локальный docs-delta не требуется.
   Отдельный исторический пробел fallback: либо повторный запуск роли,
   либо явно разрешённая staging-запись не-librarian; решение ещё не принято.

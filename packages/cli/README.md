@@ -42,14 +42,14 @@ provider даже при inherited allowJudge. `expect judge` готовит del
 `judge --run`/`--apply` несовместимы; текущий production producer incomplete
 даже с `--run`. Unsupported controls дают usage error.
 Матрица команд, ordinary fallback и ограничения —
-[инкрементальная верификация](../../design/incremental-verification.md).
+[инкрементальная верификация](../../docs/entities/incremental-verification.yml).
 
 Отдельного `checks.memory` нет. Без установленной canonical memory
 runtime явно пропускает только точные шаги `memory build`/`memory check`.
 Pending-only проект не считается установленной памятью; inbox
 `pending/enqueue/batch` этим skip не фильтруются. Частично утраченная
 установленная память должна дать отказ, а не skip.
-Формат и границы — [бандлы памяти](../../design/memory-bundles.md).
+Формат и границы — [бандлы памяти](../../docs/entities/memory-bundles.yml).
 
 ## Расширения проекта
 
